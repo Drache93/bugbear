@@ -46,37 +46,45 @@ function bugbear(scopes, ...rest) {
   }
 
   // lunte-disable-next-line
-  // Never throws: a debugging probe must not change what the program does
-  return function log(data, ...tags) {
-    try {
-      const entry = {
-        run: RUN,
-        scope: scopes,
-        data: encode(data),
-        ts: Date.now(),
-        stack: new Error().stack.split('\n').slice(2).join('\n')
-      }
-      if (GROUP) entry.group = GROUP
-      if (tags.length) entry.tags = tags.map(encodeTag)
-      let line = JSON.stringify(entry)
-      if (line.length > MAX_LINE) {
-        entry.data = { __type: 'Truncated', bytes: line.length, class: 'entry too large' }
-        line = JSON.stringify(entry)
-      }
-      fs.writeSync(_fd(file), line + '\n')
-    } catch (err) {
-      try {
-        const note = { run: RUN, scope: scopes.map(String), ts: Date.now() }
-        note.data = { __type: 'Thrown', message: 'bugbear could not log: ' + err.message }
-        fs.writeSync(_fd(file), JSON.stringify(note) + '\n')
-      } catch {}
+  const log = function log(data, ...tags) {
+    write(scopes, file, data, tags)
+  }
+  Object.defineProperty(log, '__target', { value: { scopes, file } })
+  return log
+}
+
+// Never throws: a debugging probe must not change what the program does.
+// Always called from exactly one wrapper, so the caller is frame 3.
+function write(scopes, file, data, tags) {
+  try {
+    const entry = {
+      run: RUN,
+      scope: scopes,
+      data: encode(data),
+      ts: Date.now(),
+      stack: new Error().stack.split('\n').slice(3).join('\n')
     }
+    if (GROUP) entry.group = GROUP
+    if (tags.length) entry.tags = tags.map(encodeTag)
+    let line = JSON.stringify(entry)
+    if (line.length > MAX_LINE) {
+      entry.data = { __type: 'Truncated', bytes: line.length, class: 'entry too large' }
+      line = JSON.stringify(entry)
+    }
+    fs.writeSync(_fd(file), line + '\n')
+  } catch (err) {
+    try {
+      const note = { run: RUN, scope: scopes.map(String), ts: Date.now() }
+      note.data = { __type: 'Thrown', message: 'bugbear could not log: ' + err.message }
+      fs.writeSync(_fd(file), JSON.stringify(note) + '\n')
+    } catch {}
   }
 }
 
 // lunte-disable-next-line
 bugbear.log = function log(scope, data, ...tags) {
-  bugbear(scope)(data, ...tags)
+  const { scopes, file } = bugbear(scope).__target
+  write(scopes, file, data, tags)
 }
 
 bugbear.run = RUN
