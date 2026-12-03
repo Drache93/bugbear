@@ -4,6 +4,7 @@
 // Node entry point for the MCP server, so `npx -y -p bugbear bugbear-mcp` works without
 // Bare installed. Same server as `bugbear mcp`.
 const path = require('path')
+const process = require('process')
 
 const args = process.argv.slice(2)
 

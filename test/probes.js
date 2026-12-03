@@ -389,6 +389,82 @@ test('strip can be limited to a path and previewed', (t) => {
   t.ok(read(swarm).includes("__bugbear('r')"), 'other files untouched')
 })
 
+test('a moved committed call is kept even when its head spans lines or was reformatted', (t) => {
+  const { root } = project()
+  const f = path.join(root, 'src/moved.js')
+  const base = [
+    'function a() {',
+    '  __bugbear(',
+    "    'keep'",
+    '  )({ x: 1 })',
+    '}',
+    'function b() {',
+    '  go()',
+    '}',
+    ''
+  ].join('\n')
+  write(f, base)
+  commit(root, f)
+  const moved = [
+    'function a() {',
+    '}',
+    'function b() {',
+    '  __bugbear("keep")({ x: 1 })',
+    '  go()',
+    '}',
+    ''
+  ].join('\n')
+  write(f, moved)
+  const res = probes.strip(root)
+  t.is(res.stripped, 0)
+  t.is(read(f), moved)
+})
+
+test('apply does not split a statement that now continues on the next line', (t) => {
+  process.env.BUGBEAR_HOME = tmp('home')
+  const { root } = project()
+  const f = path.join(root, 'src/chain.js')
+  const base = 'function load(a) {\n  const b = parse(a)\n  return b\n}\n'
+  write(f, base)
+  commit(root, f)
+  write(
+    f,
+    base.replace('  const b = parse(a)\n', "  const b = parse(a)\n  __bugbear('b')({ b })\n")
+  )
+  probes.save(root, 'chain', { replace: true })
+  probes.strip(root)
+  const changed = 'function load(a) {\n  const b = parse(a)\n    .then(normalize)\n  return b\n}\n'
+  write(f, changed)
+  commit(root, f)
+  const res = probes.apply(root, 'chain')
+  t.is(res.placed.length, 0)
+  t.is(read(f), changed)
+})
+
+test('a call followed by a continuation line is not a probe', (t) => {
+  const src = "x = 1\n__bugbear('a')({})\n  .then(f)\n__bugbear('b')({})\ny()\n"
+  t.alike(
+    probes.parse(src).probes.map((p) => p.start),
+    [3]
+  )
+})
+
+test('probes in a file whose name has a space are found and stripped', (t) => {
+  const { root } = project()
+  const f = path.join(root, 'src/my file.js')
+  write(f, 'run()\n')
+  commit(root, f)
+  write(f, "__bugbear('s')({})\nrun()\n")
+  t.is(probes.scan(root).probes.length, 1)
+  t.is(probes.strip(root).stripped, 1)
+  t.is(read(f), 'run()\n')
+})
+
+test('a CRLF bugbear load line with a comment is recognised', (t) => {
+  const parsed = probes.parse("require('bugbear') // debug\r\nrun()\r\n")
+  t.is(parsed.loads.length, 1)
+})
+
 // Needs rabbit-warren with --json (>= the worktrees/json release). Set
 // BUGBEAR_TEST_WRN to its command, e.g. "node /path/to/rabbit-warren/bin/rabbit-warren.js"
 const wrnCmd = process.env.BUGBEAR_TEST_WRN

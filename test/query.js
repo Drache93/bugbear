@@ -482,3 +482,40 @@ test('mcp: bugbear_run runs a command, groups its processes and summarises', asy
   t.is(slow.timedOut, true)
   fs.rmSync(dir, { recursive: true, force: true })
 })
+
+test('mcp: bugbear_run timeout kills the whole process tree and returns', async (t) => {
+  const out = []
+  const server = createServer({ file: tmpFile(), write: (m) => out.push(m) })
+  const started = Date.now()
+  await server.handle({
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'tools/call',
+    params: {
+      name: 'bugbear_run',
+      arguments: { command: ['sh', '-c', 'sleep 30; echo hi'], timeout: 500 }
+    }
+  })
+  const res = JSON.parse(out[0].result.content[0].text)
+  t.is(res.timedOut, true)
+  t.ok(Date.now() - started < 5000, 'did not wait for the grandchild')
+})
+
+test('mcp server: a UTF-8 character split across stdin chunks survives', async (t) => {
+  const { spawn } = require('child_process')
+  const runtime = typeof Bare !== 'undefined' ? 'bare' : 'node'
+  const child = spawn(runtime, [path.join(__dirname, '..', 'bin-mcp.js')], {
+    stdio: ['pipe', 'pipe', 'ignore']
+  })
+  let got = ''
+  child.stdout.on('data', (d) => (got += d.toString()))
+  const msg = Buffer.from(JSON.stringify({ jsonrpc: '2.0', id: 'é€', method: 'ping' }) + '\n')
+  const cut = msg.indexOf(Buffer.from('€')) + 1
+  child.stdin.write(msg.subarray(0, cut))
+  await new Promise((resolve) => setTimeout(resolve, 200))
+  child.stdin.write(msg.subarray(cut))
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  child.stdin.end()
+  await new Promise((resolve) => child.on('exit', resolve))
+  t.is(JSON.parse(got.trim().split('\n')[0]).id, 'é€')
+})
