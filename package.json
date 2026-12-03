@@ -1,6 +1,6 @@
 {
   "name": "bugbear",
-  "version": "1.0.2",
+  "version": "2.0.0",
   "description": "Structured debug event log for Bare and Node, with a TUI navigator, a query CLI and an MCP server for AI agents",
   "main": "index.js",
   "bin": {
