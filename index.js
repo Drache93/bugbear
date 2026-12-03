@@ -6,6 +6,12 @@ const { encode } = require('./lib/serialize')
 const DEFAULT_FILE = process.env.BUGBEAR_FILE || path.join('.', 'bugbear.jsonl')
 // One id per process start, so readers can tell runs apart in an appended file
 const RUN = Date.now().toString(36) + '-' + process.pid
+// Set by `bugbear run` and inherited by every process it starts, so the
+// peers of one test run are read back together
+const GROUP = process.env.BUGBEAR_RUN_GROUP || null
+// A line bigger than this is replaced by a note: one huge value must not
+// bloat the log or slow down every later read
+const MAX_LINE = 1024 * 1024
 const _fds = new Map()
 
 function _fd(file) {
@@ -14,8 +20,12 @@ function _fd(file) {
 }
 
 function encodeTag(tag) {
-  if (Buffer.isBuffer(tag)) return tag.toString('hex')
-  return tag.toString()
+  try {
+    if (Buffer.isBuffer(tag)) return tag.toString('hex')
+    return String(tag)
+  } catch {
+    return '[unprintable tag]'
+  }
 }
 
 function bugbear(scopes, ...rest) {
@@ -36,16 +46,31 @@ function bugbear(scopes, ...rest) {
   }
 
   // lunte-disable-next-line
+  // Never throws: a debugging probe must not change what the program does
   return function log(data, ...tags) {
-    const entry = {
-      run: RUN,
-      scope: scopes,
-      data: encode(data),
-      ts: Date.now(),
-      stack: new Error().stack.split('\n').slice(2).join('\n')
+    try {
+      const entry = {
+        run: RUN,
+        scope: scopes,
+        data: encode(data),
+        ts: Date.now(),
+        stack: new Error().stack.split('\n').slice(2).join('\n')
+      }
+      if (GROUP) entry.group = GROUP
+      if (tags.length) entry.tags = tags.map(encodeTag)
+      let line = JSON.stringify(entry)
+      if (line.length > MAX_LINE) {
+        entry.data = { __type: 'Truncated', bytes: line.length, class: 'entry too large' }
+        line = JSON.stringify(entry)
+      }
+      fs.writeSync(_fd(file), line + '\n')
+    } catch (err) {
+      try {
+        const note = { run: RUN, scope: scopes.map(String), ts: Date.now() }
+        note.data = { __type: 'Thrown', message: 'bugbear could not log: ' + err.message }
+        fs.writeSync(_fd(file), JSON.stringify(note) + '\n')
+      } catch {}
     }
-    if (tags.length) entry.tags = tags.map(encodeTag)
-    fs.writeSync(_fd(file), JSON.stringify(entry) + '\n')
   }
 }
 
@@ -55,6 +80,7 @@ bugbear.log = function log(scope, data, ...tags) {
 }
 
 bugbear.run = RUN
+bugbear.group = GROUP
 
 if (!globalThis.__bugbear) globalThis.__bugbear = bugbear
 module.exports = globalThis.__bugbear

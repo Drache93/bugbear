@@ -7,6 +7,10 @@ const { spawnSync } = require('child_process')
 const probes = require('../lib/probes')
 const { park, resume } = require('../lib/park')
 
+// Never touch a real rabbit-warren install from tests
+const NO_WRN = 'bugbear-no-such-wrn-binary'
+process.env.BUGBEAR_WRN = NO_WRN
+
 let counter = 0
 function tmp(name) {
   const dir = path.join(os.tmpdir(), `bugbear-probes-${Date.now()}-${counter++}-${name}`)
@@ -292,7 +296,6 @@ test('probe set applies in another worktree of the same repo', (t) => {
 
 test('park without rabbit-warren saves and strips probes only', (t) => {
   process.env.BUGBEAR_HOME = tmp('home')
-  process.env.BUGBEAR_WRN = 'bugbear-no-such-wrn-binary'
   const { root } = project()
   const swarm = path.join(root, 'src/swarm.js')
   const original = read(swarm)
@@ -310,7 +313,80 @@ test('park without rabbit-warren saves and strips probes only', (t) => {
   const back = resume(root, 'ctx')
   t.is(back.resumed, true)
   t.is(back.probes.placed.length, 1)
-  delete process.env.BUGBEAR_WRN
+  process.env.BUGBEAR_WRN = NO_WRN
+})
+
+test('a committed bugbear call that was moved is not stripped', (t) => {
+  const { root } = project()
+  const swarm = path.join(root, 'src/swarm.js')
+  const original = read(swarm)
+  const moved = original
+    .replace("__bugbear('kept')({ committed: true })\n", '')
+    .replace('  replicate(conn)', "  __bugbear('kept')({ committed: true })\n  replicate(conn)")
+  write(swarm, moved)
+  const res = probes.strip(root)
+  t.is(res.stripped, 0)
+  t.ok(
+    res.manual.some((m) => /moved/.test(m.reason)),
+    JSON.stringify(res.manual)
+  )
+  t.is(read(swarm), moved)
+})
+
+test('track refuses a file that already has probes', (t) => {
+  process.env.BUGBEAR_HOME = tmp('home')
+  const { root } = project()
+  const f = path.join(root, 'src/new.js')
+  write(f, "__bugbear('n')({})\nwork()\n")
+  const res = probes.track(f)
+  t.is(res.tracked.length, 0)
+  t.ok(/already contains bugbear calls/.test(res.refused[0].reason))
+  t.is(probes.strip(root).stripped, 0, 'still reported, not hidden')
+  t.is(probes.scan(root).probes.length, 1)
+})
+
+test('a probe with one distinctive anchor needs every anchor to match', (t) => {
+  process.env.BUGBEAR_HOME = tmp('home')
+  const { root } = project()
+  const f = path.join(root, 'src/one.js')
+  // Anchors: go() is the only distinctive one, the braces are weak
+  const base = '{\n{\ngo()\n}\n}\n'
+  write(f, base)
+  commit(root, f)
+  write(f, "{\n{\ngo()\n__bugbear('g')({})\n}\n}\n")
+  probes.save(root, 'one')
+  probes.strip(root)
+  t.is(read(f), base)
+  // go() and one brace still line up, but the rest of the context is gone
+  write(f, 'go()\n}\n')
+  commit(root, f)
+  const res = probes.apply(root, 'one')
+  t.is(res.placed.length, 0, JSON.stringify(res.placed))
+  t.is(res.unplaced.length, 1)
+  // With the full context back it is placed
+  write(f, base)
+  commit(root, f)
+  t.is(probes.apply(root, 'one').placed.length, 1)
+})
+
+test('strip can be limited to a path and previewed', (t) => {
+  const { root } = project()
+  const swarm = path.join(root, 'src/swarm.js')
+  const other = path.join(root, 'src/other.js')
+  write(other, 'run()\n')
+  commit(root, other)
+  const original = read(swarm)
+  write(swarm, original.replace('  replicate(conn)', "  __bugbear('r')({})\n  replicate(conn)"))
+  write(other, "__bugbear('o')({})\nrun()\n")
+
+  const dry = probes.strip(root, { dryRun: true })
+  t.is(dry.wouldStrip.length, 2)
+  t.ok(read(other).includes('__bugbear'), 'dry run changes nothing')
+
+  const res = probes.strip(root, { path: 'src/other.js' })
+  t.is(res.stripped, 1)
+  t.is(read(other), 'run()\n')
+  t.ok(read(swarm).includes("__bugbear('r')"), 'other files untouched')
 })
 
 // Needs rabbit-warren with --json (>= the worktrees/json release). Set
@@ -349,9 +425,46 @@ test(
       read(path.join(linked, 'index.js')).includes("__bugbear('lib')"),
       'linked probe re-applied'
     )
-    delete process.env.BUGBEAR_WRN
+    process.env.BUGBEAR_WRN = NO_WRN
   }
 )
+
+test(
+  'rabbit-warren is detected while other sessions exist, in a fresh process',
+  { skip: !wrnCmd },
+  (t) => {
+    process.env.BUGBEAR_HOME = tmp('home')
+    process.env.WRN_HOME = tmp('wrn-home')
+    const other = project().root
+    write(path.join(other, 'src/x.js'), 'x\n')
+    const [file, ...args] = wrnCmd.split(' ')
+    t.is(spawnSync(file, [...args, 'stash', 'someone-else', '--json'], { cwd: other }).status, 0)
+
+    const { root } = project()
+    write(path.join(root, 'src/fix.js'), 'fix()\n')
+    const script = `
+      process.env.BUGBEAR_WRN = ${JSON.stringify(wrnCmd)}
+      const { park, resume } = require(${JSON.stringify(path.join(__dirname, '../lib/park'))})
+      const p = park(${JSON.stringify(root)}, 'two')
+      const r = resume(${JSON.stringify(root)}, 'two')
+      console.log(JSON.stringify({ p, r }))`
+    const out = spawnSync('node', ['-e', script], { env: process.env })
+    const { p, r } = JSON.parse(out.stdout.toString())
+    t.is(p.via, 'rabbit-warren', JSON.stringify(p))
+    t.is(p.parked, true)
+    t.is(r.resumed, true, JSON.stringify(r))
+    t.ok(fs.existsSync(path.join(root, 'src/fix.js')))
+  }
+)
+
+test('an old or broken wrn makes park and resume refuse instead of skipping it', (t) => {
+  process.env.BUGBEAR_HOME = tmp('home')
+  process.env.BUGBEAR_WRN = JSON.stringify(['node', '-e', 'console.log("{}"); process.exit(1)'])
+  const { root } = project()
+  t.exception(() => park(root, 'old'), /does not support/)
+  t.exception(() => resume(root, 'old'), /does not support/)
+  process.env.BUGBEAR_WRN = NO_WRN
+})
 
 // Review regressions: strip must never remove code it can't prove was added
 
@@ -533,7 +646,7 @@ test('resume with rabbit-warren conflicts still re-applies the probes', { skip: 
   t.is(back.resumed, true, JSON.stringify(back))
   t.alike(back.conflicts, ['src/swarm.js'])
   t.ok(back.note)
-  delete process.env.BUGBEAR_WRN
+  process.env.BUGBEAR_WRN = NO_WRN
 })
 
 test('calls that are part of a larger statement are not probes', (t) => {
@@ -566,3 +679,42 @@ test('calls that are part of a larger statement are not probes', (t) => {
     [2, 4, 7]
   )
 })
+
+test(
+  'with rabbit-warren: applying into node_modules saves wrn originals, park keeps the active session',
+  { skip: !wrnCmd },
+  (t) => {
+    process.env.BUGBEAR_HOME = tmp('home')
+    process.env.BUGBEAR_WRN = wrnCmd
+    const wrnHome = tmp('wrn-home')
+    process.env.WRN_HOME = wrnHome
+    const { root, pkg } = project()
+    const file = path.join(pkg, 'index.js')
+    const original = read(file)
+    probes.track(file)
+    edit(file, original.replace('  return', "  __bugbear('core')({})\n  return"))
+    probes.save(root, 'core-set', { replace: true })
+    probes.strip(root)
+    t.is(read(file), original)
+    fs.rmSync(path.join(wrnHome, 'baselines'), { recursive: true, force: true })
+
+    probes.apply(root, 'core-set')
+    const index = path.join(wrnHome, 'baselines')
+    t.ok(fs.existsSync(index), 'wrn baseline saved before the probe was written')
+
+    const wrnArgs = wrnCmd.split(' ')
+    const run = (...a) =>
+      JSON.parse(
+        spawnSync(wrnArgs[0], [...wrnArgs.slice(1), ...a, '--json'], {
+          cwd: root
+        }).stdout.toString()
+      )
+    write(path.join(root, 'other.txt'), 'x')
+    run('stash', 'mine')
+    run('session', 'mine')
+    write(path.join(root, 'src/fix.js'), 'fix()\n')
+    t.is(park(root, 'p').parked, true)
+    t.is(run('session').session, 'mine', 'active session put back')
+    process.env.BUGBEAR_WRN = NO_WRN
+  }
+)

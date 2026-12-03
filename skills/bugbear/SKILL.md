@@ -41,8 +41,9 @@ error message already points to the cause.
    ```
 
    - Scope = subsystem, nested with arrays. Pick scopes you can filter on.
-   - Log plain data, not whole class instances: getters such as `core.length`
-     or `core.key` are not captured from the instance, so pull them out explicitly.
+   - Whole objects are fine: class getters (`core.length`, `core.key`) are
+     captured two levels deep, Errors keep message, code, stack and cause.
+     For deep or huge objects, pull out the fields you need.
    - Log at both sides of a suspected gap (before await / after await, sender / receiver).
    - Optional tags as extra args: `__bugbear('s')(data, 'retry')`.
    - Write probes as single statements starting with `__bugbear(`, on their own
@@ -53,20 +54,27 @@ error message already points to the cause.
    - **Before adding probes to a file git doesn't track** (anything in
      `node_modules`, or a file that isn't committed yet), call `bugbear_probes`
      with `action: "track"` and `files: [...]`. That saves the original so the
-     probes can be stripped later. Without it they are reported as `manual`
+     probes can be stripped later. It has to come first: tracking a file that
+     already has probes is refused. Without it they are reported as `manual`
      and you must remove them by hand. Linked packages that are git checkouts
      need nothing extra.
 
-2. **Reset and run.** Call `bugbear_clear` (or rely on runs: every process start
-   gets a new run id and queries default to the latest run). Run the test or app.
+2. **Run.** Use `bugbear_run` with the command (e.g. `["node", "test/swarm.js"]`).
+   It returns the exit code, the output tail and a summary of what was logged,
+   and groups every process it started, so queries for the `latest` run return
+   exactly that run. (From a shell: `bugbear run -- <cmd>`.) Logs go to
+   `./bugbear.jsonl` in the process's working directory unless `BUGBEAR_FILE`
+   is set; `bugbear_run` sets it for you.
 
 3. **Read.**
    - `bugbear_overview`: which scopes fired and how often. Missing scopes are
      findings too (the code path never ran).
    - `bugbear_query` with `scope`, `grep`, `since`, `map` (e.g. `map: "peers.*.latency"`)
      to pull exactly the fields you need. Check `at` for the call site.
-   - `bugbear_wait` to block until an async event shows up while something runs
-     in the background.
+   - `bugbear_wait` to block until an async event shows up in an app that is
+     already running. Take a cursor first (from `bugbear_clear` or
+     `bugbear_query`), trigger the event, then wait with `after: cursor`, or an
+     event that happens before the call is missed.
 
 4. **Conclude from evidence**, state what the log showed, then fix.
 
@@ -75,7 +83,8 @@ error message already points to the cause.
    - **Done with this area:** `action: "strip"`. This removes every probe there
      is evidence was added (a git diff, or a tracked original), including in
      `node_modules` and linked packages, plus the `require('bugbear')` added for
-     them. It never touches a committed bugbear call, even one you edited.
+     them. It never touches a committed bugbear call, even one you edited or
+     moved. `path` limits it to a file or directory; `dry_run: true` previews.
      Anything in `manual` in the result is left for you: remove those by hand,
      then check `git diff` to confirm only your real changes remain.
    - **Likely to debug this area again** (a subsystem with tricky async
@@ -92,15 +101,19 @@ also stashes the whole working state (the in-progress fix, untracked files,
 `node_modules` edits) and resets the repo, reinstalling `node_modules` if
 files in it were edited. Tell the user before parking, since that resets their
 working tree (it is all saved). Without rabbit-warren, it says what is left for
-git. `bugbear_resume` brings it back. If it reports `conflicts`, the code
-moved on meanwhile: resolve them with the user.
+git. If the result has `cleanFailed`, everything is saved but the repo is still
+dirty: tell the user. `bugbear_resume` brings it back. If it reports
+`conflicts`, the code moved on meanwhile: resolve them with the user. Check
+`probes.unplaced` too: those probes' surrounding code changed too much to
+re-insert them safely.
 
 Don't park as routine cleanup. Parking is only for unfinished work you will
 come back to.
 
 ## Without the MCP server
 
-Same queries from the shell (add `--json` for structured output):
+Same queries from the shell (add `--json` for structured output). `bugbear`
+runs on Bare; without Bare, use `bugbear-node` (or `npx -y -p bugbear bugbear-node`):
 
 ```sh
 bugbear overview

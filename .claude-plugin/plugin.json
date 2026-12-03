@@ -1,0 +1,13 @@
+{
+  "name": "bugbear",
+  "description": "See what Bare/Node code actually did at runtime instead of guessing: structured debug probes, queried over MCP, stripped or saved when done.",
+  "author": { "name": "Dominic Cassidy" },
+  "repository": "https://github.com/Drache93/bugbear",
+  "license": "Apache-2.0",
+  "mcpServers": {
+    "bugbear": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/bin-mcp.js"]
+    }
+  }
+}

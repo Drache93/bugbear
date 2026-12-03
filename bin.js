@@ -41,6 +41,60 @@ const commands = {
     }
   },
 
+  // bugbear run [--file f] [--json] -- <cmd...>: runs the command with the
+  // log file set, then summarises only what that command logged
+  async run() {
+    const args = argv().slice(1)
+    const sep = args.indexOf('--')
+    const own = sep === -1 ? [] : args.slice(0, sep)
+    const cmdArgs = sep === -1 ? args : args.slice(sep + 1)
+    const cmd = command(
+      'run',
+      flag('--file|-f [path]', 'jsonl log file (default: $BUGBEAR_FILE or ./bugbear.jsonl)'),
+      flag('--json', 'print the summary as JSON (to stderr)')
+    )
+    const p = cmd.parse(own)
+    if (!p) return
+    if (!cmdArgs.length) throw new Error('Usage: bugbear run [--file f] [--json] -- <command...>')
+    const fs = require('fs')
+    const { LogReader, summarize } = require('./lib/query')
+    const file = path.resolve(p.flags.file || DEFAULT_FILE)
+    const reader = new LogReader(file)
+    reader.update()
+    const before = reader.entries.length
+    const started = Date.now()
+    const group = 'g-' + started.toString(36) + '-' + process.pid
+
+    const { spawn } = require('child_process')
+    const child = spawn(cmdArgs[0], cmdArgs.slice(1), {
+      stdio: 'inherit',
+      env: { ...process.env, BUGBEAR_FILE: file, BUGBEAR_RUN_GROUP: group }
+    })
+    const code = await new Promise((resolve) => {
+      child.on('exit', (status, signal) => resolve(status === null ? signal || 1 : status))
+      child.on('error', (err) => {
+        console.error(err.message)
+        resolve(127)
+      })
+    })
+
+    reader.update()
+    const fresh = reader.resets ? reader.entries : reader.entries.slice(before)
+    const sum = {
+      command: cmdArgs.join(' '),
+      exitCode: code,
+      group,
+      ms: Date.now() - started,
+      file,
+      ...summarize(fresh)
+    }
+    if (fs.existsSync(file) || fresh.length) {
+      if (p.flags.json) console.error(JSON.stringify(sum, null, 2))
+      else printSummary(sum)
+    }
+    process.exitCode = typeof code === 'number' ? code : 1
+  },
+
   async wait() {
     const cmd = command(
       'wait',
@@ -129,6 +183,8 @@ const commands = {
       'probes ' + action,
       ...(needsName ? [arg('<name>', 'probe set name')] : []),
       ...(action === 'track' ? [rest_('<files...>', 'files to save the original of')] : []),
+      ...(action === 'strip' ? [arg('[path]', 'only probes in this file or directory')] : []),
+      flag('--dry-run', 'strip: show what would be removed without changing files'),
       flag('--root [path]', 'project root (default: cwd)'),
       flag('--no-modules', 'skip node_modules and linked packages'),
       flag('--all', 'list: include committed bugbear calls'),
@@ -143,8 +199,9 @@ const commands = {
     const opts = { modules: p.flags.modules !== false, all: !!p.flags.all }
     let res
     if (action === 'list') res = probes.scan(root, opts)
-    else if (action === 'strip') res = probes.strip(root, opts)
-    else if (action === 'track') res = probes.track(p.rest || [])
+    else if (action === 'strip') {
+      res = probes.strip(root, { ...opts, path: p.args.path, dryRun: !!p.flags.dryRun })
+    } else if (action === 'track') res = probes.track(p.rest || [])
     else if (action === 'save') {
       res = probes.save(root, p.args.name, { ...opts, replace: !!p.flags.replace })
       if (p.flags.strip) res.strip = probes.strip(root, opts)
@@ -241,6 +298,13 @@ function printProbes(action, res) {
     }
     for (const p of res.loads) console.log(`${where(p)}  ${p.code}`)
     if (!res.probes.length && !res.inline.length) console.log('no probes')
+  } else if (action === 'strip' && res.dryRun) {
+    for (const p of res.wouldStrip) {
+      console.log(`would strip ${where(p)}  ${p.code.split('\n')[0].trim()}`)
+    }
+    for (const p of res.manual) {
+      console.log(`left for you (${p.reason}): ${where(p)}  ${p.code.split('\n')[0].trim()}`)
+    }
   } else if (action === 'strip') {
     console.log(
       `stripped ${res.stripped} probe(s) and ${res.loads} bugbear load(s) from ${res.files.length} file(s)`
@@ -253,6 +317,7 @@ function printProbes(action, res) {
   } else if (action === 'track') {
     for (const f of res.tracked) console.log(`saved original of ${f}`)
     for (const f of res.already) console.log(`original already saved: ${f}`)
+    for (const r of res.refused || []) console.log(`not tracked: ${r.file}: ${r.reason}`)
   } else if (action === 'save') {
     console.log(`saved ${res.saved} probe(s) as "${res.name}"`)
     if (res.strip) console.log(`stripped ${res.strip.stripped} probe(s)`)
@@ -272,6 +337,24 @@ function printProbes(action, res) {
   } else console.log(`dropped ${res.dropped}`)
 }
 
+function printSummary(s) {
+  const out = (l) => console.error(l)
+  out('')
+  out(
+    `bugbear: ${s.entries} entries from ${s.runs} run(s), exit ${s.exitCode}, ${s.ms}ms (${s.file})`
+  )
+  for (const sc of s.scopes) out(`  ${sc.scope}  ${sc.count}`)
+  if (s.errors.length) {
+    out('errors:')
+    for (const e of s.errors) out('  ' + line(e))
+  }
+  if (s.last.length) {
+    out('last:')
+    for (const e of s.last) out('  ' + line(e))
+  }
+  if (!s.entries) out('  (nothing logged: is bugbear required, and BUGBEAR_FILE honoured?)')
+}
+
 function printJSON(v) {
   console.log(JSON.stringify(v, null, 2))
 }
@@ -283,6 +366,7 @@ if (sub === '--help' || sub === '-h' || sub === 'help') {
   bugbear [file]        browse a log in the TUI (also: bugbear tui [file])
   bugbear query         filter entries (--scope --tag --grep --since --run --map --json)
   bugbear overview      runs and scope tree with counts
+  bugbear run -- <cmd>  run a command, then summarise what it logged
   bugbear wait          block until a matching entry is logged
   bugbear clear         empty the log file
   bugbear mcp           run the MCP server on stdio (or: bugbear-mcp under node)
