@@ -160,7 +160,7 @@ claude mcp add bugbear -- npx -y -p bugbear bugbear-mcp
 
 Tools: `bugbear_overview`, `bugbear_query` (defaults to the latest run, plus other processes logging at the same time), `bugbear_wait`, `bugbear_clear`, `bugbear_probes`, `bugbear_park` and `bugbear_resume`.
 
-To teach Claude Code _when_ to reach for it, install the skill into your project:
+The server's instructions already tell Claude when to reach for bugbear and how to clean up, so the MCP server alone is enough. Optionally, install the longer skill into a project as well:
 
 ```sh
 npx -y -p bugbear bugbear-mcp init   # writes .claude/skills/bugbear/SKILL.md
