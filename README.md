@@ -151,6 +151,14 @@ Output is compact by default: long buffers, strings and arrays are truncated, an
 
 ## AI agents (MCP + skill)
 
+The quickest way in Claude Code is the plugin, which installs the MCP server and the skill together:
+
+```
+/plugin install bugbear --marketplace Drache93/bugbear
+```
+
+(On older Claude Code: `/plugin marketplace add Drache93/bugbear`, then `/plugin install bugbear@bugbear`.) Or set it up by hand:
+
 bugbear ships an MCP server so agents can query what your code actually did instead of guessing. It runs on Node, so no Bare install is needed:
 
 ```sh

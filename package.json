@@ -21,7 +21,8 @@
     "bin.js",
     "bin-mcp.js",
     "lib/",
-    "skill/"
+    "skills/",
+    ".claude-plugin/"
   ],
   "imports": {
     "fs": {

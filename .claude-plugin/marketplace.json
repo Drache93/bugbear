@@ -1,0 +1,14 @@
+{
+  "name": "bugbear",
+  "description": "bugbear: runtime debug probes for Bare/Node, for Claude Code",
+  "owner": {
+    "name": "Drache93"
+  },
+  "plugins": [
+    {
+      "name": "bugbear",
+      "source": "./",
+      "description": "bugbear MCP server and skill: look at runtime state instead of guessing"
+    }
+  ]
+}
