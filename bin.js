@@ -117,6 +117,73 @@ const commands = {
     console.log('add the MCP server with: claude mcp add bugbear -- npx -y -p bugbear bugbear-mcp')
   },
 
+  probes() {
+    const actions = ['list', 'strip', 'save', 'apply', 'sets', 'drop']
+    const action = actions.includes(argv()[1]) ? argv()[1] : 'list'
+    const rest = argv().slice(actions.includes(argv()[1]) ? 2 : 1)
+    const needsName = action === 'save' || action === 'apply' || action === 'drop'
+    const cmd = command(
+      'probes ' + action,
+      ...(needsName ? [arg('<name>', 'probe set name')] : []),
+      flag('--root [path]', 'project root (default: cwd)'),
+      flag('--no-modules', 'skip node_modules and linked packages'),
+      flag('--all', 'list: include committed bugbear calls'),
+      flag('--strip', 'save: also remove the probes after saving'),
+      flag('--json', 'print JSON')
+    )
+    const p = cmd.parse(rest)
+    if (!p) return
+    const probes = require('./lib/probes')
+    const root = p.flags.root || '.'
+    const opts = { modules: p.flags.modules !== false, all: !!p.flags.all }
+    let res
+    if (action === 'list') res = probes.scan(root, opts)
+    else if (action === 'strip') res = probes.strip(root, opts)
+    else if (action === 'save') {
+      res = probes.save(root, p.args.name, opts)
+      if (p.flags.strip) res.strip = probes.strip(root, opts)
+    } else if (action === 'apply') res = probes.apply(root, p.args.name)
+    else if (action === 'sets') res = probes.sets()
+    else res = probes.drop(p.args.name)
+    if (p.flags.json) return printJSON(res)
+    printProbes(action, res)
+  },
+
+  park() {
+    const cmd = command(
+      'park',
+      arg('<name>', 'name for the parked context'),
+      flag('--root [path]', 'project root (default: cwd)'),
+      flag('--json', 'print JSON')
+    )
+    const p = cmd.parse(argv().slice(1))
+    if (!p) return
+    const res = require('./lib/park').park(p.flags.root || '.', p.args.name)
+    if (p.flags.json) printJSON(res)
+    else if (res.error) console.error('park failed: ' + res.error)
+    else if (res.parked) console.log(`parked in rabbit-warren session ${res.session}`)
+    else console.log(res.note)
+    if (res.error) process.exit(1)
+  },
+
+  resume() {
+    const cmd = command(
+      'resume',
+      arg('<name>', 'name of the parked context'),
+      flag('--root [path]', 'project root (default: cwd)'),
+      flag('--json', 'print JSON')
+    )
+    const p = cmd.parse(argv().slice(1))
+    if (!p) return
+    const res = require('./lib/park').resume(p.flags.root || '.', p.args.name)
+    if (p.flags.json) printJSON(res)
+    else {
+      if (res.rabbitWarren) console.log(`restored rabbit-warren session bugbear-${p.args.name}`)
+      if (res.probes) printProbes('apply', res.probes)
+    }
+    if (!res.resumed) process.exit(1)
+  },
+
   tui() {
     const cmd = command(
       'bugbear',
@@ -153,6 +220,46 @@ function line(e) {
   return `#${e.seq} ${e.time} ${e.scope}${tags} ${JSON.stringify(e.data)}  (${e.at})`
 }
 
+function where(p) {
+  const l = p.location
+  const rel =
+    l.kind === 'project' ? l.path : `${l.linked ? 'link' : 'node_modules'}:${l.package}/${l.path}`
+  return p.line ? `${rel}:${p.line}` : rel
+}
+
+function printProbes(action, res) {
+  if (action === 'list') {
+    for (const p of res.probes) {
+      const note = p.committed ? ' (committed)' : ''
+      console.log(`${where(p)}${note}  ${p.code.split('\n')[0].trim()}`)
+    }
+    for (const p of res.inline) console.log(`${where(p)}  (not strippable) ${p.code}`)
+    for (const p of res.requires) console.log(`${where(p)}  ${p.code}`)
+    if (!res.probes.length && !res.inline.length) console.log('no probes')
+  } else if (action === 'strip') {
+    console.log(
+      `stripped ${res.stripped} probe(s) and ${res.requires} require(s) from ${res.files.length} file(s)`
+    )
+    for (const p of res.inline) console.log(`left (not strippable): ${where(p)}  ${p.code}`)
+  } else if (action === 'save') {
+    console.log(`saved ${res.saved} probe(s) as "${res.name}"`)
+    if (res.strip) console.log(`stripped ${res.strip.stripped} probe(s)`)
+  } else if (action === 'apply') {
+    if (res.warning) console.log('warning: ' + res.warning)
+    console.log(
+      `placed ${res.placed.length}, already present ${res.present.length}, unplaced ${res.unplaced.length}`
+    )
+    for (const u of res.unplaced) {
+      console.log(`  unplaced (${u.reason}): ${u.code.split('\n')[0].trim()}`)
+    }
+  } else if (action === 'sets') {
+    for (const s of res) {
+      console.log(`${s.name}  ${s.probes} probe(s)  ${s.project || ''}  ${s.created}`)
+    }
+    if (!res.length) console.log('no probe sets')
+  } else console.log(`dropped ${res.dropped}`)
+}
+
 function printJSON(v) {
   console.log(JSON.stringify(v, null, 2))
 }
@@ -167,6 +274,11 @@ if (sub === '--help' || sub === '-h' || sub === 'help') {
   bugbear wait          block until a matching entry is logged
   bugbear clear         empty the log file
   bugbear mcp           run the MCP server on stdio (or: bugbear-mcp under node)
+  bugbear probes        list probes (temporary __bugbear calls), incl. node_modules + links
+  bugbear probes strip  remove them
+  bugbear probes save <name> [--strip] / apply <name> / sets / drop <name>
+  bugbear park <name>   save probes and park the debug context (uses rabbit-warren if installed)
+  bugbear resume <name> bring a parked context back
   bugbear init          install the Claude Code skill into ./.claude/skills
 
 Run "bugbear <command> --help" for flags.`)

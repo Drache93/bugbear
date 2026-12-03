@@ -167,6 +167,31 @@ npx -y -p bugbear bugbear-mcp init   # writes .claude/skills/bugbear/SKILL.md
 # or, with Bare installed: bugbear init
 ```
 
+## Probes and probe sets
+
+A probe is a temporary `__bugbear(...)` statement on its own line that isn't committed to git. Committed calls count as permanent instrumentation and are left alone. bugbear finds probes in your project, in files you edited inside `node_modules`, and in linked (symlinked) packages:
+
+```sh
+bugbear probes                    # list them
+bugbear probes strip              # remove them all, plus any require('bugbear') you added
+bugbear probes save swarm --strip # keep them as a named probe set
+bugbear probes apply swarm        # put them back later
+bugbear probes sets               # list saved sets (stored in ~/.bugbear/probes or $BUGBEAR_HOME)
+```
+
+Probe sets record each probe's location relative to the project or package, plus the surrounding lines. That lets them be re-placed after the code has changed (re-indented if needed), in another worktree, or in any project that uses the same package. Probes whose surrounding code is gone are reported instead of guessed.
+
+## Park and resume
+
+When you have to switch away mid-investigation:
+
+```sh
+bugbear park replication-stall
+bugbear resume replication-stall
+```
+
+The probes are always saved as a probe set first. If [rabbit-warren](https://github.com/Drache93/rabbit-warren) (`wrn`) is installed, bugbear also stashes the whole working state into the `wrn` session `bugbear-<name>`: the fix in progress, `node_modules` edits and links. Without it, only the probes are parked, and you're told what's left for git. Set `BUGBEAR_WRN` to use a specific `wrn` command.
+
 ## License
 
 Apache-2.0
