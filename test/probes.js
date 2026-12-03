@@ -465,6 +465,75 @@ test('a CRLF bugbear load line with a comment is recognised', (t) => {
   t.is(parsed.loads.length, 1)
 })
 
+test('save --strip then apply brings back the require it removed', (t) => {
+  process.env.BUGBEAR_HOME = tmp('home')
+  const { root } = project()
+  const f = path.join(root, 'src/app.js')
+  const base = 'function start() {\n  boot()\n}\n'
+  write(f, base)
+  commit(root, f)
+  write(f, "require('bugbear')\nfunction start() {\n  __bugbear('s')({})\n  boot()\n}\n")
+  probes.save(root, 'withload', { replace: true })
+  probes.strip(root)
+  t.is(read(f), base)
+  const res = probes.apply(root, 'withload')
+  t.is(res.placed.length, 2, JSON.stringify(res))
+  t.is(read(f), "require('bugbear')\nfunction start() {\n  __bugbear('s')({})\n  boot()\n}\n")
+})
+
+test("a filtered strip leaves other files' bugbear loads alone", (t) => {
+  const { root } = project()
+  const a = path.join(root, 'src/a.js')
+  const b = path.join(root, 'src/b.js')
+  write(a, 'a()\n')
+  write(b, 'b()\n')
+  commit(root, path.join(root, 'src'))
+  write(a, "require('bugbear')\na()\n")
+  write(b, "__bugbear('b')({})\nb()\n")
+  const res = probes.strip(root, { filter: (p) => p.file === b })
+  t.is(res.stripped, 1)
+  t.is(read(a), "require('bugbear')\na()\n", 'load in an unfiltered file kept')
+})
+
+test('identical probes in different places are both re-applied', (t) => {
+  process.env.BUGBEAR_HOME = tmp('home')
+  const { root } = project()
+  const f = path.join(root, 'src/twins.js')
+  const base = 'function one(v) {\n  first(v)\n}\nfunction two(v) {\n  second(v)\n}\n'
+  write(f, base)
+  commit(root, f)
+  const withProbes = base
+    .replace('  first(v)', "  __bugbear('v')(v)\n  first(v)")
+    .replace('  second(v)', "  __bugbear('v')(v)\n  second(v)")
+  write(f, withProbes)
+  probes.save(root, 'twins', { replace: true })
+  probes.strip(root)
+  const res = probes.apply(root, 'twins')
+  t.is(res.placed.length, 2)
+  t.is(read(f), withProbes)
+  t.is(probes.apply(root, 'twins').present.length, 2, 'second apply finds both present')
+})
+
+test('a committed call moved out of a deleted file is not stripped', (t) => {
+  const { root } = project()
+  const helper = path.join(root, 'src/helper.js')
+  const main = path.join(root, 'src/main.js')
+  write(helper, "function h(x) {\n  __bugbear('keep')(x)\n  return x\n}\n")
+  write(main, 'run()\n')
+  commit(root, path.join(root, 'src'))
+  fs.rmSync(helper)
+  write(main, "function h(x) {\n  __bugbear('keep')(x)\n  return x\n}\nrun()\n")
+  t.is(probes.strip(root).stripped, 0)
+  t.ok(read(main).includes("__bugbear('keep')"))
+})
+
+test('a probe that is the body of a multi-line if header is not a probe', (t) => {
+  const src = "if (\n  a &&\n  b\n)\n  __bugbear('x')({})\nnext()\n"
+  t.alike(probes.parse(src).probes, [])
+  t.alike(probes.parse("const t = typeof\n__bugbear('x')(1)\n").probes, [])
+  t.alike(probes.parse("await\n__bugbear('x')(1)\n").probes, [])
+})
+
 // Needs rabbit-warren with --json (>= the worktrees/json release). Set
 // BUGBEAR_TEST_WRN to its command, e.g. "node /path/to/rabbit-warren/bin/rabbit-warren.js"
 const wrnCmd = process.env.BUGBEAR_TEST_WRN
@@ -777,6 +846,12 @@ test(
     probes.apply(root, 'core-set')
     const index = path.join(wrnHome, 'baselines')
     t.ok(fs.existsSync(index), 'wrn baseline saved before the probe was written')
+    const saved = fs
+      .readdirSync(index, { recursive: true })
+      .map((f) => path.join(index, String(f)))
+      .filter((f) => f.endsWith('index.js') && fs.statSync(f).isFile())
+    t.is(saved.length, 1)
+    t.is(read(saved[0]), original, 'the baseline is the file without the probe')
 
     const wrnArgs = wrnCmd.split(' ')
     const run = (...a) =>
