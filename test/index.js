@@ -91,3 +91,25 @@ test('Buffer is encoded correctly', (t) => {
 test('globalThis.__bugbear is set to bugbear', (t) => {
   t.is(globalThis.__bugbear, bugbear)
 })
+
+test('logging never throws', (t) => {
+  const file = tmpFile()
+  const log = bugbear('safe', { file })
+  const hostile = new Proxy(
+    {},
+    {
+      ownKeys() {
+        throw new Error('no keys for you')
+      },
+      getPrototypeOf() {
+        throw new Error('no proto')
+      }
+    }
+  )
+  t.execution(() => log({ x: 1 }, undefined, null, Symbol('s')), 'odd tags')
+  t.execution(() => log(hostile), 'hostile value')
+  const entries = readEntries(file)
+  t.is(entries.length, 2, 'both calls still logged something')
+  t.alike(entries[0].tags, ['undefined', 'null', 'Symbol(s)'])
+  fs.unlinkSync(file)
+})

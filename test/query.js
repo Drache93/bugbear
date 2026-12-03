@@ -234,7 +234,8 @@ test('mcp: initialize, list and call tools', async (t) => {
       'bugbear_probes',
       'bugbear_park',
       'bugbear_resume',
-      'bugbear_clear'
+      'bugbear_clear',
+      'bugbear_run'
     ]
   )
 
@@ -357,7 +358,7 @@ test('capture keeps errors, class getters, typed arrays and shared refs', (t) =>
   t.ok(e.data.err.stack.split('\n').length <= 5, 'stack trimmed when compact')
   t.is(e.data.core['<class>'], 'Core')
   t.is(e.data.core.length, 3, 'getter captured')
-  t.ok(/getter threw/.test(e.data.core.broken))
+  t.ok(/threw: /.test(e.data.core.broken))
   t.is(e.data.u8, '<Buffer 3b 0102ff>')
   t.alike(e.data.u16, { '<Uint16Array 1>': [7] })
   t.alike(e.data.a, { id: 1 })
@@ -405,5 +406,79 @@ test('bugbear run summarises what the command logged', (t) => {
     sum.scopes.map((s) => s.scope),
     ['a', 'b']
   )
+  const logged = fs.readFileSync(file, 'utf8').trim().split('\n').slice(1).map(JSON.parse)
+  t.ok(sum.group && logged.every((e) => e.group === sum.group), 'entries carry the run group')
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('latest is exactly the processes of the newest bugbear run group', (t) => {
+  const entries = [
+    { seq: 0, run: 'other', scope: ['a'], data: {}, ts: 1000 },
+    { seq: 1, run: 'peerA', group: 'g1', scope: ['a'], data: {}, ts: 1001 },
+    { seq: 2, run: 'other', scope: ['a'], data: {}, ts: 1500 },
+    { seq: 3, run: 'peerB', group: 'g1', scope: ['b'], data: {}, ts: 1600 },
+    { seq: 4, run: 'peerA', group: 'g1', scope: ['a'], data: {}, ts: 1700 }
+  ]
+  const res = query(entries, { run: 'latest' })
+  t.is(res.matched, 3, 'the overlapping process outside the group is left out')
+  t.is(query(entries, { run: 'g1' }).matched, 3, 'a group id works as --run')
+  t.is(res.entries[0].group, 'g1')
+})
+
+test('capture: NaN, Infinity, DataView and large buffers', (t) => {
+  const { encode } = require('../lib/serialize')
+  const { plain } = require('../lib/query')
+  const enc = encode({
+    n: NaN,
+    i: -Infinity,
+    dv: new DataView(new Uint8Array([1, 2, 3]).buffer, 1, 2),
+    big: Buffer.alloc(10000, 1)
+  })
+  const out = JSON.parse(JSON.stringify(enc))
+  t.alike(out.n, { __type: 'Number', value: 'NaN' })
+  t.alike(out.dv, { __type: 'Buffer', hex: '0203' })
+  t.is(out.big.length, 10000)
+  t.is(out.big.hex.length, 4096 * 2, 'hex capped')
+  if (plain) {
+    const p = plain(out)
+    t.is(p.i, '-Infinity')
+    t.ok(/<Buffer 10000b/.test(p.big))
+  }
+})
+
+test('mcp: bugbear_run runs a command, groups its processes and summarises', async (t) => {
+  const dir = path.join(__dirname, `_tmp-mcprun-${Date.now()}`)
+  fs.mkdirSync(dir)
+  const file = path.join(dir, 'log.jsonl')
+  const script = path.join(dir, 't.js')
+  fs.writeFileSync(
+    script,
+    `require(${JSON.stringify(path.join(__dirname, '..'))})\n__bugbear('x')({ n: 1 })\nconsole.log('hello out')\n`
+  )
+  const out = []
+  const server = createServer({ file, write: (m) => out.push(m) })
+  await server.handle({
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'tools/call',
+    params: { name: 'bugbear_run', arguments: { command: ['node', script], cwd: dir } }
+  })
+  const res = JSON.parse(out[0].result.content[0].text)
+  t.is(res.exitCode, 0, JSON.stringify(res))
+  t.is(res.entries, 1)
+  t.ok(res.stdout.includes('hello out'))
+  t.is(query(read(file), { run: 'latest' }).entries[0].group, res.group)
+
+  await server.handle({
+    jsonrpc: '2.0',
+    id: 2,
+    method: 'tools/call',
+    params: {
+      name: 'bugbear_run',
+      arguments: { command: ['node', '-e', 'setTimeout(() => {}, 60000)'], timeout: 300 }
+    }
+  })
+  const slow = JSON.parse(out[1].result.content[0].text)
+  t.is(slow.timedOut, true)
   fs.rmSync(dir, { recursive: true, force: true })
 })

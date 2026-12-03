@@ -42,13 +42,14 @@ node ./app.js && bugbear
 
 This will append the log file to `./bugbear.jsonl`, and open it in the TUI.
 
-`bugbear(scope)` returns a scoped logger. Every call captures a stack trace. `level` is optional — include it as a key if you want it.
+`bugbear(scope)` (or `__bugbear(scope)` once loaded) returns a scoped logger. Every call captures a stack trace. `level` is optional — include it as a key if you want it.
 
 Buffers, Maps, Sets, and BigInts are serialized safely and restored when browsing.
 
 ### Nested scopes
 
 ```js
+const bugbear = require('bugbear')
 const log = bugbear(['hyperswarm', 'peers'])
 log({ event: 'connected', id })
 ```
@@ -58,6 +59,7 @@ Nested scopes appear as drillable nodes in the navigator.
 ### Custom log file
 
 ```js
+const bugbear = require('bugbear')
 const log = bugbear('hyperswarm', { file: './debug.jsonl' })
 ```
 
@@ -66,6 +68,8 @@ The default file is `$BUGBEAR_FILE` if set, otherwise `./bugbear.jsonl`.
 ### Runs
 
 Every entry is stamped with a `run` id, one per process start, so you can separate the latest run from older ones in the same appended file. `bugbear.run` is the current process's id.
+
+`bugbear run -- <command>` runs a command with logging set up, then prints a summary of what it logged. Every process the command starts (test runners, spawned peers) is stamped with the same `group`, so `--run latest` afterwards selects exactly that run. Logging never throws: a value that can't be captured is recorded as such, and an entry over 1 MB is replaced by a note.
 
 ### Global
 
@@ -166,9 +170,9 @@ claude mcp add bugbear -- npx -y -p bugbear bugbear-mcp
 # or, with Bare installed: claude mcp add bugbear -- bugbear mcp
 ```
 
-Tools: `bugbear_overview`, `bugbear_query` (defaults to the latest run, plus other processes logging at the same time), `bugbear_wait`, `bugbear_clear`, `bugbear_probes`, `bugbear_park` and `bugbear_resume`.
+Tools: `bugbear_overview`, `bugbear_query` (defaults to the latest run), `bugbear_run` (runs a command and summarises what it logged), `bugbear_wait`, `bugbear_clear`, `bugbear_probes`, `bugbear_park` and `bugbear_resume`.
 
-The server's instructions already tell Claude when to reach for bugbear and how to clean up, so the MCP server alone is enough. Optionally, install the longer skill into a project as well:
+The server's instructions already tell Claude when to reach for bugbear and how to clean up, so the MCP server alone is enough. If you installed the plugin, the skill is already included. Without the plugin, you can optionally install the longer skill into a project:
 
 ```sh
 npx -y -p bugbear bugbear-mcp init   # writes .claude/skills/bugbear/SKILL.md
@@ -182,6 +186,7 @@ A probe is a temporary `__bugbear(...)` statement on its own line. bugbear finds
 ```sh
 bugbear probes                    # list them
 bugbear probes strip              # remove them, plus the require('bugbear') added for them
+bugbear probes strip --dry-run src/ # preview, limited to a path
 bugbear probes track <files...>   # save originals before adding probes to node_modules / new files
 bugbear probes save swarm --strip # keep them as a named probe set
 bugbear probes apply swarm        # put them back later
@@ -190,13 +195,13 @@ bugbear probes sets               # list saved sets (stored in ~/.bugbear/probes
 
 `strip` only removes what it has evidence was added, and lists everything else for you to handle:
 
-- **Files tracked by git:** lines `git diff HEAD` shows as added. A committed bugbear call you edited, reformatted or moved to a renamed file is left alone.
-- **Other files** (`node_modules`, untracked files, projects outside git): only if their original was saved before the probe went in. `bugbear probes track` does that, and `apply` does it automatically. Originals live in `~/.bugbear/originals`, are used only for the same package version, and are deleted once the file is back to its original.
+- **Files tracked by git:** lines `git diff HEAD` shows as added. A committed bugbear call you edited, reformatted, moved within or between files, or moved to a renamed file is left alone.
+- **Other files** (`node_modules`, untracked files, projects outside git): only if their original was saved before the probe went in. `bugbear probes track` does that, and `apply` does it automatically. Tracking a file that already has probes is refused, since it would record them as original. Originals live in `~/.bugbear/originals`, are used only for the same package version, and are deleted once the file is back to its original.
 - A call that's part of a larger statement (`if (x)` on the line before, `const a =`, a trailing operator) or shares its line with other code is never a probe.
 
 Files are rewritten through a temp file and rename, so a package hard-linked from pnpm's store is never changed in place.
 
-Probe sets record each probe's location relative to the project or package, plus the surrounding lines. That lets them be re-placed after the code has changed (re-indented if needed), in another worktree, or in any project that uses the same package. A probe is only placed where at least two distinctive surrounding lines match. Otherwise it's reported as unplaced, not guessed. `save` won't overwrite an existing set without `--replace`.
+Probe sets record each probe's location relative to the project or package, plus the surrounding lines. That lets them be re-placed after the code has changed (re-indented if needed), in another worktree, or in any project that uses the same package. A probe is only placed where at least two distinctive surrounding lines match (or, when it has fewer than two, where every surrounding line matches). Otherwise it's reported as unplaced, not guessed. `save` won't overwrite an existing set without `--replace`.
 
 ## Park and resume
 
@@ -209,7 +214,7 @@ bugbear resume replication-stall
 
 The probes are always saved first, as the probe set `park.<name>`. If [rabbit-warren](https://github.com/Drache93/rabbit-warren) (`wrn`) is installed, bugbear also stashes the whole working state into the `wrn` session `bugbear-<name>`: the fix in progress, untracked files and `node_modules` edits. `wrn` then resets the repo (and reinstalls `node_modules` if any files in it were edited). Probes in linked repos are removed first, since `wrn` only snapshots this repo. Without `wrn`, only the probes are parked, and you're told what's left for git.
 
-`resume` restores the `wrn` session and re-applies the probe set. If the code moved on meanwhile, files can come back with merge conflicts, which are listed. Set `BUGBEAR_WRN` to use a specific `wrn` command (a JSON array if the path has spaces). This needs a `wrn` that reports error codes in `--json` output.
+`resume` restores the `wrn` session and re-applies the probe set. If the code moved on meanwhile, files can come back with merge conflicts, which are listed. Set `BUGBEAR_WRN` to use a specific `wrn` command (a JSON array if the path has spaces). This needs rabbit-warren 2 or newer (bugbear checks with `wrn capabilities`). An older or broken `wrn` makes `park` and `resume` stop with an error rather than skip it.
 
 ## License
 

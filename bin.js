@@ -63,11 +63,12 @@ const commands = {
     reader.update()
     const before = reader.entries.length
     const started = Date.now()
+    const group = 'g-' + started.toString(36) + '-' + process.pid
 
     const { spawn } = require('child_process')
     const child = spawn(cmdArgs[0], cmdArgs.slice(1), {
       stdio: 'inherit',
-      env: { ...process.env, BUGBEAR_FILE: file }
+      env: { ...process.env, BUGBEAR_FILE: file, BUGBEAR_RUN_GROUP: group }
     })
     const code = await new Promise((resolve) => {
       child.on('exit', (status, signal) => resolve(status === null ? signal || 1 : status))
@@ -82,6 +83,7 @@ const commands = {
     const sum = {
       command: cmdArgs.join(' '),
       exitCode: code,
+      group,
       ms: Date.now() - started,
       file,
       ...summarize(fresh)
@@ -181,6 +183,8 @@ const commands = {
       'probes ' + action,
       ...(needsName ? [arg('<name>', 'probe set name')] : []),
       ...(action === 'track' ? [rest_('<files...>', 'files to save the original of')] : []),
+      ...(action === 'strip' ? [arg('[path]', 'only probes in this file or directory')] : []),
+      flag('--dry-run', 'strip: show what would be removed without changing files'),
       flag('--root [path]', 'project root (default: cwd)'),
       flag('--no-modules', 'skip node_modules and linked packages'),
       flag('--all', 'list: include committed bugbear calls'),
@@ -195,8 +199,9 @@ const commands = {
     const opts = { modules: p.flags.modules !== false, all: !!p.flags.all }
     let res
     if (action === 'list') res = probes.scan(root, opts)
-    else if (action === 'strip') res = probes.strip(root, opts)
-    else if (action === 'track') res = probes.track(p.rest || [])
+    else if (action === 'strip') {
+      res = probes.strip(root, { ...opts, path: p.args.path, dryRun: !!p.flags.dryRun })
+    } else if (action === 'track') res = probes.track(p.rest || [])
     else if (action === 'save') {
       res = probes.save(root, p.args.name, { ...opts, replace: !!p.flags.replace })
       if (p.flags.strip) res.strip = probes.strip(root, opts)
@@ -293,6 +298,13 @@ function printProbes(action, res) {
     }
     for (const p of res.loads) console.log(`${where(p)}  ${p.code}`)
     if (!res.probes.length && !res.inline.length) console.log('no probes')
+  } else if (action === 'strip' && res.dryRun) {
+    for (const p of res.wouldStrip) {
+      console.log(`would strip ${where(p)}  ${p.code.split('\n')[0].trim()}`)
+    }
+    for (const p of res.manual) {
+      console.log(`left for you (${p.reason}): ${where(p)}  ${p.code.split('\n')[0].trim()}`)
+    }
   } else if (action === 'strip') {
     console.log(
       `stripped ${res.stripped} probe(s) and ${res.loads} bugbear load(s) from ${res.files.length} file(s)`
@@ -305,6 +317,7 @@ function printProbes(action, res) {
   } else if (action === 'track') {
     for (const f of res.tracked) console.log(`saved original of ${f}`)
     for (const f of res.already) console.log(`original already saved: ${f}`)
+    for (const r of res.refused || []) console.log(`not tracked: ${r.file}: ${r.reason}`)
   } else if (action === 'save') {
     console.log(`saved ${res.saved} probe(s) as "${res.name}"`)
     if (res.strip) console.log(`stripped ${res.strip.stripped} probe(s)`)
