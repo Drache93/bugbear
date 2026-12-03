@@ -316,3 +316,65 @@ test('mcp: invalid messages get an error instead of crashing', async (t) => {
   await server.handle({ jsonrpc: '2.0', id: 1, method: 'ping' })
   t.alike(out[2].result, {})
 })
+
+test('capture keeps errors, class getters, typed arrays and shared refs', (t) => {
+  const file = tmpFile()
+  class Core {
+    constructor() {
+      this._length = 3
+      this.key = Buffer.from('ab', 'hex')
+    }
+
+    get length() {
+      return this._length
+    }
+
+    get broken() {
+      throw new Error('nope')
+    }
+  }
+  const shared = { id: 1 }
+  const cycle = { name: 'loop' }
+  cycle.self = cycle
+  const err = new Error('boom', { cause: new TypeError('inner') })
+  err.code = 'E_BOOM'
+  bugbear('s', { file })({
+    err,
+    core: new Core(),
+    u8: new Uint8Array([1, 2, 255]),
+    u16: new Uint16Array([7]),
+    a: shared,
+    b: shared,
+    cycle,
+    when: new Date(0),
+    fn: function onData() {}
+  })
+  const [e] = query(read(file)).entries
+  t.is(e.data.err['<Error>'], 'Error: boom')
+  t.is(e.data.err.code, 'E_BOOM')
+  t.is(e.data.err.cause['<Error>'], 'TypeError: inner')
+  t.ok(e.data.err.stack.split('\n').length <= 5, 'stack trimmed when compact')
+  t.is(e.data.core['<class>'], 'Core')
+  t.is(e.data.core.length, 3, 'getter captured')
+  t.ok(/getter threw/.test(e.data.core.broken))
+  t.is(e.data.u8, '<Buffer 3b 0102ff>')
+  t.alike(e.data.u16, { '<Uint16Array 1>': [7] })
+  t.alike(e.data.a, { id: 1 })
+  t.alike(e.data.b, { id: 1 }, 'shared reference is not circular')
+  t.is(e.data.cycle.self, '<Circular>')
+  t.is(e.data.when, '1970-01-01T00:00:00.000Z')
+  t.is(e.data.fn, '<Function onData>')
+  t.is(query(read(file), { map: 'core.length' }).entries[0].data, 3)
+  fs.unlinkSync(file)
+})
+
+test('capture caps depth', (t) => {
+  const file = tmpFile()
+  let deep = { v: 'bottom' }
+  for (let i = 0; i < 20; i++) deep = { next: deep }
+  bugbear('s', { file })(deep)
+  const text = JSON.stringify(query(read(file)).entries[0].data)
+  t.ok(text.includes('nested too deep'))
+  t.absent(text.includes('bottom'))
+  fs.unlinkSync(file)
+})
