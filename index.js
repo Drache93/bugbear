@@ -1,8 +1,11 @@
 const fs = require('fs')
 const path = require('path')
+const process = require('process')
 const { encode } = require('./lib/serialize')
 
-const DEFAULT_FILE = path.join('.', 'bugbear.jsonl')
+const DEFAULT_FILE = process.env.BUGBEAR_FILE || path.join('.', 'bugbear.jsonl')
+// One id per process start, so readers can tell runs apart in an appended file
+const RUN = Date.now().toString(36) + '-' + process.pid
 const _fds = new Map()
 
 function _fd(file) {
@@ -35,6 +38,7 @@ function bugbear(scopes, ...rest) {
   // lunte-disable-next-line
   return function log(data, ...tags) {
     const entry = {
+      run: RUN,
       scope: scopes,
       data: encode(data),
       ts: Date.now(),
@@ -49,6 +53,8 @@ function bugbear(scopes, ...rest) {
 bugbear.log = function log(scope, data, ...tags) {
   bugbear(scope)(data, ...tags)
 }
+
+bugbear.run = RUN
 
 if (!globalThis.__bugbear) globalThis.__bugbear = bugbear
 module.exports = globalThis.__bugbear
