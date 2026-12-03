@@ -1,10 +1,11 @@
 {
   "name": "bugbear",
   "version": "1.0.2",
-  "description": "",
+  "description": "Structured debug event log for Bare and Node, with a TUI navigator, a query CLI and an MCP server for AI agents",
   "main": "index.js",
   "bin": {
-    "bugbear": "bin.js"
+    "bugbear": "bin.js",
+    "bugbear-mcp": "bin-mcp.js"
   },
   "exports": {
     "./package": "./package.json",
@@ -18,7 +19,9 @@
     "index.js",
     "index.d.ts",
     "bin.js",
-    "lib/"
+    "bin-mcp.js",
+    "lib/",
+    "skill/"
   ],
   "imports": {
     "fs": {
@@ -36,13 +39,15 @@
   },
   "scripts": {
     "format": "prettier . --write",
-    "test": "brittle-bare test/index.js",
+    "test": "brittle-bare test/*.js",
     "lint": "prettier . --check && lunte"
   },
   "keywords": [
     "debug",
     "events",
-    "bare"
+    "bare",
+    "mcp",
+    "ai"
   ],
   "author": "Dominic Cassidy",
   "license": "Apache-2.0",

@@ -61,7 +61,11 @@ Nested scopes appear as drillable nodes in the navigator.
 const log = bugbear('hyperswarm', { file: './debug.jsonl' })
 ```
 
-The default file is `./bugbear.jsonl`.
+The default file is `$BUGBEAR_FILE` if set, otherwise `./bugbear.jsonl`.
+
+### Runs
+
+Every entry is stamped with a `run` id, one per process start, so you can separate the latest run from older ones in the same appended file. `bugbear.run` is the current process's id.
 
 ### Global
 
@@ -116,6 +120,52 @@ The three-column layout shows **parent | current | preview**. The current path i
 Filter and map compose: `/\d` to narrow to numeric keys, then `m` + `latency` to show just that field across every item in the preview column.
 
 ![filter and map active together: /\d narrows to peers, →latency maps the preview to the latency field](example-filtering.png)
+
+## Querying
+
+Read the log without the TUI, for scripts and AI agents:
+
+```sh
+bugbear overview                                  # runs + scope tree with counts
+bugbear query --scope hyperswarm/peers --run latest
+bugbear query --grep 'refused|error' --since 2m
+bugbear query --scope hyperswarm --map 'peers.*.latency' --json
+bugbear wait --scope hyperswarm --grep connected --timeout 15000
+bugbear clear
+```
+
+| flag           | meaning                                                        |
+| -------------- | -------------------------------------------------------------- |
+| `--scope / -s` | scope prefix, `/`-separated                                    |
+| `--tag / -t`   | only entries with this tag                                     |
+| `--grep / -g`  | case-insensitive regex over the entry data                     |
+| `--since`      | `30s`, `5m`, `2h` or an ISO date                               |
+| `--run / -r`   | `latest`, `all` (default) or a run id                          |
+| `--after`      | only entries with `seq` greater than this (page with `cursor`) |
+| `--map / -m`   | dot-path into data, `*` fans out over arrays, objects and Maps |
+| `--limit / -n` | max entries, most recent kept (default 50, `0` = all)          |
+| `--json`       | structured output                                              |
+| `--full`       | no truncation, full stack traces (`query` only)                |
+
+Output is compact by default: long buffers, strings and arrays are truncated, and the stack is reduced to the calling line (`at`).
+
+## AI agents (MCP + skill)
+
+bugbear ships an MCP server so agents can query what your code actually did instead of guessing. It runs on Node, so no Bare install is needed:
+
+```sh
+claude mcp add bugbear -- npx -y -p bugbear bugbear-mcp
+# or, with Bare installed: claude mcp add bugbear -- bugbear mcp
+```
+
+Tools: `bugbear_overview`, `bugbear_query` (defaults to the latest run), `bugbear_wait` and `bugbear_clear`.
+
+To teach Claude Code _when_ to reach for it, install the skill into your project:
+
+```sh
+npx -y -p bugbear bugbear-mcp init   # writes .claude/skills/bugbear/SKILL.md
+# or, with Bare installed: bugbear init
+```
 
 ## License
 
