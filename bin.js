@@ -3,7 +3,7 @@
 
 const path = require('path')
 const process = require('process')
-const { command, flag, arg, argv } = require('paparam')
+const { command, flag, arg, rest: rest_, argv } = require('paparam')
 
 const DEFAULT_FILE = process.env.BUGBEAR_FILE || path.join('.', 'bugbear.jsonl')
 
@@ -118,17 +118,22 @@ const commands = {
   },
 
   probes() {
-    const actions = ['list', 'strip', 'save', 'apply', 'sets', 'drop']
-    const action = actions.includes(argv()[1]) ? argv()[1] : 'list'
-    const rest = argv().slice(actions.includes(argv()[1]) ? 2 : 1)
+    const actions = ['list', 'strip', 'track', 'save', 'apply', 'sets', 'drop']
+    // The action may come after flags: `bugbear probes --root x strip`
+    const args = argv().slice(1)
+    const at = args.findIndex((a, i) => actions.includes(a) && args[i - 1] !== '--root')
+    const action = at === -1 ? 'list' : args[at]
+    const rest = at === -1 ? args : [...args.slice(0, at), ...args.slice(at + 1)]
     const needsName = action === 'save' || action === 'apply' || action === 'drop'
     const cmd = command(
       'probes ' + action,
       ...(needsName ? [arg('<name>', 'probe set name')] : []),
+      ...(action === 'track' ? [rest_('<files...>', 'files to save the original of')] : []),
       flag('--root [path]', 'project root (default: cwd)'),
       flag('--no-modules', 'skip node_modules and linked packages'),
       flag('--all', 'list: include committed bugbear calls'),
       flag('--strip', 'save: also remove the probes after saving'),
+      flag('--replace', 'save: overwrite an existing probe set'),
       flag('--json', 'print JSON')
     )
     const p = cmd.parse(rest)
@@ -139,8 +144,9 @@ const commands = {
     let res
     if (action === 'list') res = probes.scan(root, opts)
     else if (action === 'strip') res = probes.strip(root, opts)
+    else if (action === 'track') res = probes.track(p.rest || [])
     else if (action === 'save') {
-      res = probes.save(root, p.args.name, opts)
+      res = probes.save(root, p.args.name, { ...opts, replace: !!p.flags.replace })
       if (p.flags.strip) res.strip = probes.strip(root, opts)
     } else if (action === 'apply') res = probes.apply(root, p.args.name)
     else if (action === 'sets') res = probes.sets()
@@ -229,18 +235,24 @@ function where(p) {
 
 function printProbes(action, res) {
   if (action === 'list') {
-    for (const p of res.probes) {
-      const note = p.committed ? ' (committed)' : ''
-      console.log(`${where(p)}${note}  ${p.code.split('\n')[0].trim()}`)
+    for (const p of [...res.probes, ...res.inline]) {
+      const note = p.committed ? ' (committed)' : p.strippable ? '' : ` (manual: ${p.reason})`
+      console.log(`${where(p)}  ${p.code.split('\n')[0].trim()}${note}`)
     }
-    for (const p of res.inline) console.log(`${where(p)}  (not strippable) ${p.code}`)
-    for (const p of res.requires) console.log(`${where(p)}  ${p.code}`)
+    for (const p of res.loads) console.log(`${where(p)}  ${p.code}`)
     if (!res.probes.length && !res.inline.length) console.log('no probes')
   } else if (action === 'strip') {
     console.log(
-      `stripped ${res.stripped} probe(s) and ${res.requires} require(s) from ${res.files.length} file(s)`
+      `stripped ${res.stripped} probe(s) and ${res.loads} bugbear load(s) from ${res.files.length} file(s)`
     )
-    for (const p of res.inline) console.log(`left (not strippable): ${where(p)}  ${p.code}`)
+    for (const p of res.manual) {
+      console.log(
+        `left for you to remove (${p.reason}): ${where(p)}  ${p.code.split('\n')[0].trim()}`
+      )
+    }
+  } else if (action === 'track') {
+    for (const f of res.tracked) console.log(`saved original of ${f}`)
+    for (const f of res.already) console.log(`original already saved: ${f}`)
   } else if (action === 'save') {
     console.log(`saved ${res.saved} probe(s) as "${res.name}"`)
     if (res.strip) console.log(`stripped ${res.strip.stripped} probe(s)`)

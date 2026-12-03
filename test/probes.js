@@ -63,10 +63,21 @@ function project() {
   fs.utimesSync(path.join(pkg, 'lib/untouched.js'), old, old)
 
   const linked = tmp('linked')
+  git(linked, 'init', '-q', '-b', 'main')
+  git(linked, 'config', 'user.email', 't@t')
+  git(linked, 'config', 'user.name', 't')
   write(path.join(linked, 'package.json'), '{ "name": "my-lib" }\n')
   write(path.join(linked, 'index.js'), 'module.exports = function lib(x) {\n  return x * 2\n}\n')
+  git(linked, 'add', '.')
+  git(linked, 'commit', '-q', '-m', 'init')
   fs.symlinkSync(linked, path.join(root, 'node_modules/my-lib'))
   return { root, pkg, linked }
+}
+
+// Commit a file as it is now
+function commit(root, file) {
+  git(root, 'add', file)
+  git(root, 'commit', '-q', '-m', 'add ' + path.basename(file))
 }
 
 // Simulate an edit made after install
@@ -99,7 +110,10 @@ test('parse: statement forms', (t) => {
     ]
   )
   t.alike(p.inline, [6, 7, 9], 'named logger, shared line and trailing code are not strippable')
-  t.alike(p.requires, [8])
+  t.alike(
+    p.loads.map((l) => l.line),
+    [8]
+  )
 })
 
 test('scan finds uncommitted probes in project, edited node_modules and linked packages', (t) => {
@@ -134,6 +148,12 @@ test('scan finds uncommitted probes in project, edited node_modules and linked p
   ])
   t.is(res.probes[1].location.linked, false)
   t.is(res.probes[2].location.linked, true)
+  t.alike(
+    res.probes.map((p) => p.strippable),
+    [true, false, true],
+    'node_modules edit without a saved original is manual'
+  )
+  t.ok(/no saved original/.test(res.probes[1].reason))
   t.absent(
     res.probes.some((p) => p.code.includes('vendor')),
     'unedited node_modules files are skipped'
@@ -149,7 +169,10 @@ test('scan finds uncommitted probes in project, edited node_modules and linked p
 test('strip removes probes and added requires, keeps committed code', (t) => {
   const { root, pkg } = project()
   const entry = path.join(root, 'src/entry.js')
+  write(entry, 'main()\n')
+  commit(root, entry)
   write(entry, "require('bugbear')\n__bugbear('e')({ a: 1 })\nmain()\n")
+  probes.track(path.join(pkg, 'index.js'))
   edit(
     path.join(pkg, 'index.js'),
     "function append(batch) {\n  __bugbear('core')({})\n  return 1\n}\n"
@@ -157,7 +180,7 @@ test('strip removes probes and added requires, keeps committed code', (t) => {
 
   const res = probes.strip(root)
   t.is(res.stripped, 2)
-  t.is(res.requires, 1)
+  t.is(res.loads, 1)
   t.is(read(entry), 'main()\n')
   t.is(read(path.join(pkg, 'index.js')), 'function append(batch) {\n  return 1\n}\n')
   t.ok(read(path.join(root, 'src/swarm.js')).includes("__bugbear('kept')"), 'committed call kept')
@@ -170,11 +193,13 @@ test('strip removes probes and added requires, keeps committed code', (t) => {
 test('strip leaves requires while a named logger remains', (t) => {
   const { root } = project()
   const f = path.join(root, 'src/named.js')
+  write(f, '')
+  commit(root, f)
   write(f, "require('bugbear')\nconst log = __bugbear('n')\nlog({})\n__bugbear('p')({})\n")
   const res = probes.strip(root)
   t.is(res.stripped, 1)
-  t.is(res.requires, 0)
-  t.is(res.inline.length, 1)
+  t.is(res.loads, 0)
+  t.is(res.manual.length, 1)
   t.is(read(f), "require('bugbear')\nconst log = __bugbear('n')\nlog({})\n")
 })
 
@@ -190,6 +215,7 @@ test('probe set survives code changes and re-applies idempotently', (t) => {
       "  __bugbear('swarm')({\n    peers\n  })\n  if (peers > 10) return"
     )
   )
+  probes.track(path.join(pkg, 'index.js'))
   edit(
     path.join(pkg, 'index.js'),
     "function append(batch) {\n  __bugbear('core')({ n: batch.length })\n  return this.core.append(batch)\n}\n"
@@ -276,7 +302,7 @@ test('park without rabbit-warren saves and strips probes only', (t) => {
   const res = park(root, 'ctx')
   t.is(res.parked, false)
   t.is(res.via, 'probe-set')
-  t.is(res.probeSet, 'ctx')
+  t.is(res.probeSet, 'park.ctx')
   t.ok(/not installed/.test(res.note))
   t.is(read(swarm), original)
   t.ok(fs.existsSync(path.join(root, 'src/fix.js')), 'other changes left for git')
@@ -312,7 +338,7 @@ test(
     t.is(res.session, 'bugbear-full')
     t.is(read(swarm), original, 'probe stashed')
     t.absent(fs.existsSync(path.join(root, 'src/fix.js')), 'fix stashed too')
-    t.is(res.strippedOutsideRepo, 1, 'probe in the linked repo stripped')
+    t.is(res.strippedLinked, 1, 'probe in the linked repo stripped')
 
     const back = resume(root, 'full')
     t.is(back.resumed, true, JSON.stringify(back))
@@ -326,3 +352,217 @@ test(
     delete process.env.BUGBEAR_WRN
   }
 )
+
+// Review regressions: strip must never remove code it can't prove was added
+
+test('regex literals inside a probe do not swallow following code', (t) => {
+  const { root } = project()
+  const f = path.join(root, 'src/paths.js')
+  const base =
+    "app.on('ready', () => {\n  startServer()\n  connectPeers()\n})\nmodule.exports = app\n"
+  write(f, base)
+  commit(root, f)
+  write(
+    f,
+    base.replace(
+      '  startServer()',
+      "  __bugbear('path')(p.replace(/\\/\\//g, '/'), /^\\/*x/.test(p), a / b)\n  startServer()"
+    )
+  )
+  const res = probes.strip(root)
+  t.is(res.stripped, 1)
+  t.is(read(f), base)
+})
+
+test('lines inside template literals and comments are not probes', (t) => {
+  const src = [
+    'const HELP = `',
+    "__bugbear('not')({ a })",
+    '`',
+    '/*',
+    "__bugbear('also not')({})",
+    '*/',
+    "__bugbear('real')({})"
+  ].join('\n')
+  t.alike(
+    probes.parse(src).probes.map((p) => p.start),
+    [6]
+  )
+})
+
+test('workspace packages linked into node_modules are stripped once', (t) => {
+  const { root } = project()
+  const core = path.join(root, 'packages/core/index.js')
+  write(path.join(root, 'packages/core/package.json'), '{ "name": "@me/core" }\n')
+  write(core, 'function connect(peer) {\n  open(peer)\n  ready()\n}\n')
+  commit(root, path.join(root, 'packages'))
+  fs.mkdirSync(path.join(root, 'node_modules/@me'), { recursive: true })
+  fs.symlinkSync('../../packages/core', path.join(root, 'node_modules/@me/core'))
+  write(core, "function connect(peer) {\n  __bugbear('c')({ peer })\n  open(peer)\n  ready()\n}\n")
+
+  t.is(probes.scan(root).probes.length, 1, 'listed once')
+  const res = probes.strip(root)
+  t.is(res.stripped, 1)
+  t.is(read(core), 'function connect(peer) {\n  open(peer)\n  ready()\n}\n')
+})
+
+test('edited and renamed committed calls are left alone', (t) => {
+  const { root } = project()
+  const swarm = path.join(root, 'src/swarm.js')
+  const original = read(swarm)
+  // Edit the committed call
+  write(swarm, original.replace('({ committed: true })', '({ committed: true, peers: n })'))
+  let res = probes.strip(root)
+  t.is(res.stripped, 0)
+  t.is(res.manual[0].reason, 'edits an existing bugbear call')
+  t.ok(read(swarm).includes('peers: n'))
+
+  // Rename the file
+  write(swarm, original)
+  git(root, 'mv', 'src/swarm.js', 'src/renamed.js')
+  res = probes.strip(root)
+  t.is(res.stripped, 0)
+  t.ok(read(path.join(root, 'src/renamed.js')).includes("__bugbear('kept')"))
+})
+
+test('a new probe identical to a committed one is still stripped', (t) => {
+  const { root } = project()
+  const swarm = path.join(root, 'src/swarm.js')
+  const original = read(swarm)
+  write(
+    swarm,
+    original.replace(
+      '  replicate(conn)',
+      "  __bugbear('kept')({ committed: true })\n  replicate(conn)"
+    )
+  )
+  t.is(probes.strip(root).stripped, 1)
+  t.is(read(swarm), original)
+})
+
+test('probes in untracked files are reported, not stripped', (t) => {
+  const { root } = project()
+  const f = path.join(root, 'src/new.js')
+  write(f, "__bugbear('n')({})\nwork()\n")
+  const res = probes.strip(root)
+  t.is(res.stripped, 0)
+  t.ok(/new file/.test(res.manual[0].reason))
+  t.is(read(f), "__bugbear('n')({})\nwork()\n")
+
+  // ...unless their original was saved before the probe went in
+  write(f, 'work()\n')
+  probes.track(f)
+  write(f, "__bugbear('n')({})\nwork()\n")
+  t.is(probes.strip(root).stripped, 1)
+  t.is(read(f), 'work()\n')
+})
+
+test('apply does not place a probe on a lone weak anchor', (t) => {
+  process.env.BUGBEAR_HOME = tmp('home')
+  const { root } = project()
+  const f = path.join(root, 'src/hs.js')
+  const base =
+    'function handshake(keyPair) {\n  if (!keyPair) {\n    return null\n  }\n  return send(keyPair)\n}\n'
+  write(f, base)
+  commit(root, f)
+  write(f, base.replace('  }\n  return send', "  }\n  __bugbear('hs')({ keyPair })\n  return send"))
+  probes.save(root, 'hs')
+  probes.strip(root)
+  write(f, 'function other(x) {\n  if (x) {\n    a()\n  }\n  else b()\n}\n')
+  const res = probes.apply(root, 'hs')
+  t.is(res.placed.length, 0)
+  t.is(res.unplaced.length, 1)
+})
+
+test('pnpm: store symlinks are not linked packages, writes leave the store intact', (t) => {
+  process.env.BUGBEAR_HOME = tmp('home')
+  const { root } = project()
+  const store = path.join(root, 'node_modules/.pnpm/dep@1.0.0/node_modules/dep')
+  write(path.join(store, 'package.json'), '{ "name": "dep", "version": "1.0.0" }\n')
+  write(path.join(store, 'index.js'), "__bugbear('shipped')({})\nmodule.exports = 1\n")
+  const old = new Date('1985-10-26T08:15:00Z')
+  fs.utimesSync(path.join(store, 'index.js'), old, old)
+  fs.symlinkSync('.pnpm/dep@1.0.0/node_modules/dep', path.join(root, 'node_modules/dep'))
+  // A hard link standing in for pnpm's global content store
+  const global = path.join(tmp('global-store'), 'index.js')
+  fs.linkSync(path.join(store, 'index.js'), global)
+
+  t.is(probes.scan(root).probes.length, 0, 'shipped call in an unedited package is ignored')
+
+  probes.track(path.join(store, 'index.js'))
+  edit(
+    path.join(store, 'index.js'),
+    "__bugbear('shipped')({})\n__bugbear('p')({})\nmodule.exports = 1\n"
+  )
+  const res = probes.strip(root)
+  t.is(res.stripped, 1)
+  t.is(read(path.join(store, 'index.js')), "__bugbear('shipped')({})\nmodule.exports = 1\n")
+  t.is(fs.statSync(path.join(store, 'index.js')).nlink, 1, 'rewritten as a new file, not in place')
+})
+
+test('save refuses to overwrite an existing set', (t) => {
+  process.env.BUGBEAR_HOME = tmp('home')
+  const { root } = project()
+  const swarm = path.join(root, 'src/swarm.js')
+  write(swarm, read(swarm).replace('  replicate(conn)', "  __bugbear('r')({})\n  replicate(conn)"))
+  probes.save(root, 'dup')
+  t.exception(() => probes.save(root, 'dup'), /already exists/)
+  t.execution(() => probes.save(root, 'dup', { replace: true }))
+})
+
+test('resume with rabbit-warren conflicts still re-applies the probes', { skip: !wrnCmd }, (t) => {
+  process.env.BUGBEAR_HOME = tmp('home')
+  process.env.BUGBEAR_WRN = wrnCmd
+  process.env.WRN_HOME = tmp('wrn-home')
+  const { root } = project()
+  const swarm = path.join(root, 'src/swarm.js')
+  const original = read(swarm)
+  write(
+    swarm,
+    original
+      .replace('  replicate(conn)', "  __bugbear('r')({})\n  replicate(conn)")
+      .replace('if (peers > 10)', 'if (peers > 20)')
+  )
+  t.is(park(root, 'clash').parked, true)
+
+  // Meanwhile the same line changes upstream
+  write(swarm, original.replace('if (peers > 10)', 'if (peers > 5)'))
+  git(root, 'commit', '-q', '-am', 'upstream')
+
+  const back = resume(root, 'clash')
+  t.is(back.resumed, true, JSON.stringify(back))
+  t.alike(back.conflicts, ['src/swarm.js'])
+  t.ok(back.note)
+  delete process.env.BUGBEAR_WRN
+})
+
+test('calls that are part of a larger statement are not probes', (t) => {
+  const cases = [
+    ['if (fail)', "  __bugbear('fail')({})", 'process.exit(1)'],
+    ['} else', "  __bugbear('e')({})", 'next()'],
+    ['const total =', "  __bugbear('t')({ a })", 'compute()'],
+    ['const f = () =>', "  __bugbear('f')({})"],
+    ['call(a,', "  __bugbear('arg')({})", ')']
+  ]
+  for (const lines of cases) {
+    const p = probes.parse(lines.join('\n'))
+    t.is(p.probes.length, 0, lines[0])
+    t.alike(p.inline, [1])
+  }
+  const ok = probes.parse(
+    [
+      'foo()',
+      '// note',
+      "__bugbear('ok')({})",
+      'if (x) {',
+      "  __bugbear('in')({})",
+      '}',
+      "case 'c':",
+      "  __bugbear('case')({})"
+    ].join('\n')
+  )
+  t.alike(
+    ok.probes.map((p) => p.start),
+    [2, 4, 7]
+  )
+})

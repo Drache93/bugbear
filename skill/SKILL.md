@@ -46,10 +46,16 @@ error message already points to the cause.
    - Log at both sides of a suspected gap (before await / after await, sender / receiver).
    - Optional tags as extra args: `__bugbear('s')(data, 'retry')`.
    - Write probes as single statements starting with `__bugbear(`, on their own
-     lines. That is what lets bugbear find, strip and re-place them. Avoid
+     lines, never as the body of a brace-less `if`/`else` or arrow function.
+     That is what lets bugbear find, strip and re-place them. Avoid
      `const log = __bugbear(...)` for temporary probes, because that can't be
-     stripped automatically. Probes inside `node_modules` and linked packages are
-     fine: bugbear finds those too.
+     stripped automatically.
+   - **Before adding probes to a file git doesn't track** (anything in
+     `node_modules`, or a file that isn't committed yet), call `bugbear_probes`
+     with `action: "track"` and `files: [...]`. That saves the original so the
+     probes can be stripped later. Without it they are reported as `manual`
+     and you must remove them by hand. Linked packages that are git checkouts
+     need nothing extra.
 
 2. **Reset and run.** Call `bugbear_clear` (or rely on runs: every process start
    gets a new run id and queries default to the latest run). Run the test or app.
@@ -66,9 +72,12 @@ error message already points to the cause.
 
 5. **Clean up.** Before calling the work done, run `bugbear_probes` with
    `action: "list"`, then:
-   - **Done with this area:** `action: "strip"`. This removes every probe you
-     added, including in `node_modules` and linked packages, plus any
-     `require('bugbear')` you added. Committed bugbear calls are left alone.
+   - **Done with this area:** `action: "strip"`. This removes every probe there
+     is evidence was added (a git diff, or a tracked original), including in
+     `node_modules` and linked packages, plus the `require('bugbear')` added for
+     them. It never touches a committed bugbear call, even one you edited.
+     Anything in `manual` in the result is left for you: remove those by hand,
+     then check `git diff` to confirm only your real changes remain.
    - **Likely to debug this area again** (a subsystem with tricky async
      behaviour, or the user asks to keep them): `action: "save"`, `name: "<subsystem>"`,
      `strip: true`. The set is re-placed later by matching surrounding code, so it
@@ -79,9 +88,12 @@ error message already points to the cause.
 If the user asks for something else before the bug is solved, call
 `bugbear_park` with a short name instead of stripping or leaving things
 half-done. bugbear always saves the probes. If rabbit-warren is installed, it
-also stashes the whole working state (the in-progress fix, `node_modules`
-edits, linked packages) and cleans the tree. If not, it says what is left for
-git. Tell the user what was parked. `bugbear_resume` brings it back.
+also stashes the whole working state (the in-progress fix, untracked files,
+`node_modules` edits) and resets the repo, reinstalling `node_modules` if
+files in it were edited. Tell the user before parking, since that resets their
+working tree (it is all saved). Without rabbit-warren, it says what is left for
+git. `bugbear_resume` brings it back. If it reports `conflicts`, the code
+moved on meanwhile: resolve them with the user.
 
 Don't park as routine cleanup. Parking is only for unfinished work you will
 come back to.
@@ -99,6 +111,7 @@ bugbear wait --scope swarm --grep connection --timeout 15000
 bugbear clear
 bugbear probes                      # list probes (add --json)
 bugbear probes strip
+bugbear probes track node_modules/hypercore/index.js   # before editing it
 bugbear probes save swarm --strip   # keep for later
 bugbear probes apply swarm
 bugbear park replication-stall      # switch away mid-investigation
