@@ -532,6 +532,10 @@ test('a probe that is the body of a multi-line if header is not a probe', (t) =>
   t.alike(probes.parse(src).probes, [])
   t.alike(probes.parse("const t = typeof\n__bugbear('x')(1)\n").probes, [])
   t.alike(probes.parse("await\n__bugbear('x')(1)\n").probes, [])
+  // a "(" inside a string in the header
+  t.alike(probes.parse("if (a === '(' ||\n    b)\n  __bugbear('x')(a)\ng()\n").probes, [])
+  // a plain call ending in ) is still followed by a real probe
+  t.is(probes.parse("foo(\n  a\n)\n__bugbear('x')(1)\n").probes.length, 1)
 })
 
 // Needs rabbit-warren with --json (>= the worktrees/json release). Set
