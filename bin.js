@@ -223,10 +223,12 @@ const commands = {
     if (!p) return
     const res = require('./lib/park').park(p.flags.root || '.', p.args.name)
     if (p.flags.json) printJSON(res)
-    else if (res.error) console.error('park failed: ' + res.error)
+    else if (res.cleanFailed) {
+      console.error(`parked in rabbit-warren session ${res.session}, but: ${res.note}`)
+    } else if (res.error) console.error('park failed: ' + res.error)
     else if (res.parked) console.log(`parked in rabbit-warren session ${res.session}`)
     else console.log(res.note)
-    if (res.error) process.exit(1)
+    if (res.error && !res.cleanFailed) process.exit(1)
   },
 
   resume() {
