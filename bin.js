@@ -41,6 +41,58 @@ const commands = {
     }
   },
 
+  // bugbear run [--file f] [--json] -- <cmd...>: runs the command with the
+  // log file set, then summarises only what that command logged
+  async run() {
+    const args = argv().slice(1)
+    const sep = args.indexOf('--')
+    const own = sep === -1 ? [] : args.slice(0, sep)
+    const cmdArgs = sep === -1 ? args : args.slice(sep + 1)
+    const cmd = command(
+      'run',
+      flag('--file|-f [path]', 'jsonl log file (default: $BUGBEAR_FILE or ./bugbear.jsonl)'),
+      flag('--json', 'print the summary as JSON (to stderr)')
+    )
+    const p = cmd.parse(own)
+    if (!p) return
+    if (!cmdArgs.length) throw new Error('Usage: bugbear run [--file f] [--json] -- <command...>')
+    const fs = require('fs')
+    const { LogReader, summarize } = require('./lib/query')
+    const file = path.resolve(p.flags.file || DEFAULT_FILE)
+    const reader = new LogReader(file)
+    reader.update()
+    const before = reader.entries.length
+    const started = Date.now()
+
+    const { spawn } = require('child_process')
+    const child = spawn(cmdArgs[0], cmdArgs.slice(1), {
+      stdio: 'inherit',
+      env: { ...process.env, BUGBEAR_FILE: file }
+    })
+    const code = await new Promise((resolve) => {
+      child.on('exit', (status, signal) => resolve(status === null ? signal || 1 : status))
+      child.on('error', (err) => {
+        console.error(err.message)
+        resolve(127)
+      })
+    })
+
+    reader.update()
+    const fresh = reader.resets ? reader.entries : reader.entries.slice(before)
+    const sum = {
+      command: cmdArgs.join(' '),
+      exitCode: code,
+      ms: Date.now() - started,
+      file,
+      ...summarize(fresh)
+    }
+    if (fs.existsSync(file) || fresh.length) {
+      if (p.flags.json) console.error(JSON.stringify(sum, null, 2))
+      else printSummary(sum)
+    }
+    process.exitCode = typeof code === 'number' ? code : 1
+  },
+
   async wait() {
     const cmd = command(
       'wait',
@@ -272,6 +324,24 @@ function printProbes(action, res) {
   } else console.log(`dropped ${res.dropped}`)
 }
 
+function printSummary(s) {
+  const out = (l) => console.error(l)
+  out('')
+  out(
+    `bugbear: ${s.entries} entries from ${s.runs} run(s), exit ${s.exitCode}, ${s.ms}ms (${s.file})`
+  )
+  for (const sc of s.scopes) out(`  ${sc.scope}  ${sc.count}`)
+  if (s.errors.length) {
+    out('errors:')
+    for (const e of s.errors) out('  ' + line(e))
+  }
+  if (s.last.length) {
+    out('last:')
+    for (const e of s.last) out('  ' + line(e))
+  }
+  if (!s.entries) out('  (nothing logged: is bugbear required, and BUGBEAR_FILE honoured?)')
+}
+
 function printJSON(v) {
   console.log(JSON.stringify(v, null, 2))
 }
@@ -283,6 +353,7 @@ if (sub === '--help' || sub === '-h' || sub === 'help') {
   bugbear [file]        browse a log in the TUI (also: bugbear tui [file])
   bugbear query         filter entries (--scope --tag --grep --since --run --map --json)
   bugbear overview      runs and scope tree with counts
+  bugbear run -- <cmd>  run a command, then summarise what it logged
   bugbear wait          block until a matching entry is logged
   bugbear clear         empty the log file
   bugbear mcp           run the MCP server on stdio (or: bugbear-mcp under node)

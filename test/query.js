@@ -318,6 +318,7 @@ test('mcp: invalid messages get an error instead of crashing', async (t) => {
 })
 
 test('capture keeps errors, class getters, typed arrays and shared refs', (t) => {
+  function onData() {}
   const file = tmpFile()
   class Core {
     constructor() {
@@ -347,7 +348,7 @@ test('capture keeps errors, class getters, typed arrays and shared refs', (t) =>
     b: shared,
     cycle,
     when: new Date(0),
-    fn: function onData() {}
+    fn: onData
   })
   const [e] = query(read(file)).entries
   t.is(e.data.err['<Error>'], 'Error: boom')
@@ -377,4 +378,32 @@ test('capture caps depth', (t) => {
   t.ok(text.includes('nested too deep'))
   t.absent(text.includes('bottom'))
   fs.unlinkSync(file)
+})
+
+test('bugbear run summarises what the command logged', (t) => {
+  const { spawnSync } = require('child_process')
+  const dir = path.join(__dirname, `_tmp-run-${Date.now()}`)
+  fs.mkdirSync(dir)
+  const script = path.join(dir, 't.js')
+  fs.writeFileSync(
+    script,
+    `require(${JSON.stringify(path.join(__dirname, '..'))})\n__bugbear('a')({ x: 1 })\n__bugbear('b')({ e: new Error('bad') })\nprocess.exitCode = 2\n`
+  )
+  const file = path.join(dir, 'log.jsonl')
+  fs.writeFileSync(file, entry({ scope: ['old'] }) + '\n')
+  const runtime = typeof Bare !== 'undefined' ? 'bare' : 'node'
+  const r = spawnSync(
+    runtime,
+    [path.join(__dirname, '..', 'bin.js'), 'run', '--json', '--file', file, '--', 'node', script],
+    { cwd: dir }
+  )
+  t.is(r.status, 2, 'exit code passed through')
+  const sum = JSON.parse(r.stderr.toString())
+  t.is(sum.entries, 2, 'only entries from this run')
+  t.is(sum.errors.length, 1)
+  t.alike(
+    sum.scopes.map((s) => s.scope),
+    ['a', 'b']
+  )
+  fs.rmSync(dir, { recursive: true, force: true })
 })
