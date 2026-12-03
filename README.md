@@ -201,7 +201,7 @@ bugbear probes sets               # list saved sets (stored in ~/.bugbear/probes
 
 Files are rewritten through a temp file and rename, so a package hard-linked from pnpm's store is never changed in place.
 
-Probe sets record each probe's location relative to the project or package, plus the surrounding lines. That lets them be re-placed after the code has changed (re-indented if needed), in another worktree, or in any project that uses the same package. A probe is only placed where at least two distinctive surrounding lines match (or, when it has fewer than two, where every surrounding line matches). Otherwise it's reported as unplaced, not guessed. `save` won't overwrite an existing set without `--replace`.
+Probe sets also record the `require('bugbear')` lines added for the probes, so `save --strip` followed by `apply` (or park and resume) puts those back too. Probe sets record each probe's location relative to the project or package, plus the surrounding lines. That lets them be re-placed after the code has changed (re-indented if needed), in another worktree, or in any project that uses the same package. A probe is only placed where at least two distinctive surrounding lines match (or, when it has fewer than two, where every surrounding line matches). Otherwise it's reported as unplaced, not guessed. `save` won't overwrite an existing set without `--replace`.
 
 ## Park and resume
 

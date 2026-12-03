@@ -113,3 +113,28 @@ test('logging never throws', (t) => {
   t.alike(entries[0].tags, ['undefined', 'null', 'Symbol(s)'])
   fs.unlinkSync(file)
 })
+
+test('bugbear.log records the caller as the call site', (t) => {
+  const file = path.resolve('bugbear.jsonl') // bugbear.log writes to the default file
+  const existed = fs.existsSync(file)
+  const before = existed ? fs.readFileSync(file, 'utf8').length : 0
+  bugbear.log('via-log', { x: 1 })
+  const entry = JSON.parse(fs.readFileSync(file, 'utf8').slice(before).trim().split('\n')[0])
+  t.ok(/test[\\/]index\.js/.test(entry.stack.split('\n')[0]), entry.stack.split('\n')[0])
+  if (!existed) fs.unlinkSync(file)
+})
+
+test('logging a wide shared object graph stays cheap', (t) => {
+  const file = tmpFile()
+  let node = { leaf: 1 }
+  for (let d = 0; d < 5; d++) {
+    const next = {}
+    for (let k = 0; k < 20; k++) next['k' + k] = node
+    node = next
+  }
+  const started = Date.now()
+  bugbear('wide', { file })(node)
+  t.ok(Date.now() - started < 1000, 'took ' + (Date.now() - started) + 'ms')
+  t.ok(fs.statSync(file).size < 2 * 1024 * 1024)
+  fs.unlinkSync(file)
+})
