@@ -227,7 +227,15 @@ test('mcp: initialize, list and call tools', async (t) => {
   await server.handle({ jsonrpc: '2.0', id: 2, method: 'tools/list' })
   t.alike(
     out[1].result.tools.map((x) => x.name),
-    ['bugbear_overview', 'bugbear_query', 'bugbear_wait', 'bugbear_clear']
+    [
+      'bugbear_overview',
+      'bugbear_query',
+      'bugbear_wait',
+      'bugbear_probes',
+      'bugbear_park',
+      'bugbear_resume',
+      'bugbear_clear'
+    ]
   )
 
   await server.handle({

@@ -35,6 +35,14 @@
     "process": {
       "bare": "bare-process",
       "default": "process"
+    },
+    "child_process": {
+      "bare": "bare-subprocess",
+      "default": "child_process"
+    },
+    "os": {
+      "bare": "bare-os",
+      "default": "os"
     }
   },
   "scripts": {
@@ -53,8 +61,10 @@
   "license": "Apache-2.0",
   "dependencies": {
     "bare-fs": "^4.7.1",
+    "bare-os": "^3.9.4",
     "bare-path": "^3.0.0",
     "bare-process": "^4.4.1",
+    "bare-subprocess": "^6.2.3",
     "paparam": "^1.10.1",
     "z32": "^1.1.0"
   },
