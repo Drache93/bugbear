@@ -113,12 +113,8 @@ const commands = {
     )
     const p = cmd.parse(argv().slice(1))
     if (!p) return
-    const fs = require('fs')
-    const dest = path.join(p.flags.dir || '.', '.claude', 'skills', 'bugbear')
-    fs.mkdirSync(dest, { recursive: true })
-    fs.copyFileSync(path.join(__dirname, 'skill', 'SKILL.md'), path.join(dest, 'SKILL.md'))
-    console.log('installed skill to ' + path.join(dest, 'SKILL.md'))
-    console.log('add the MCP server with: claude mcp add bugbear -- npx -y bugbear-mcp')
+    console.log('installed skill to ' + require('./lib/init')(p.flags.dir || '.'))
+    console.log('add the MCP server with: claude mcp add bugbear -- npx -y -p bugbear bugbear-mcp')
   },
 
   tui() {
@@ -174,6 +170,9 @@ if (sub === '--help' || sub === '-h' || sub === 'help') {
   bugbear init          install the Claude Code skill into ./.claude/skills
 
 Run "bugbear <command> --help" for flags.`)
+} else if (sub && !commands[sub] && !sub.startsWith('-') && !require('fs').existsSync(sub)) {
+  console.error(`Unknown command or file: ${sub}. Run "bugbear --help".`)
+  process.exit(1)
 } else {
   Promise.resolve((commands[sub] || commands.tui)()).catch((err) => {
     console.error(err.message || err)

@@ -50,8 +50,8 @@ test('query filters by scope prefix, tag, grep and run', (t) => {
   fs.writeFileSync(
     file,
     [
-      entry({ run: 'r1', scope: ['swarm', 'peers'], data: { event: 'connected' } }),
-      entry({ run: 'r1', scope: ['swarm'], data: { event: 'refused' }, tags: ['err'] }),
+      entry({ run: 'r1', ts: 1, scope: ['swarm', 'peers'], data: { event: 'connected' } }),
+      entry({ run: 'r1', ts: 2, scope: ['swarm'], data: { event: 'refused' }, tags: ['err'] }),
       entry({ run: 'r2', scope: ['swarm', 'peers'], data: { event: 'connected' } }),
       entry({ run: 'r2', scope: ['core'], data: { length: 3 } })
     ].join('\n') + '\n'
@@ -204,7 +204,10 @@ test('mcp: initialize, list and call tools', async (t) => {
   const file = tmpFile()
   fs.writeFileSync(
     file,
-    [entry({ run: 'r1', data: { v: 1 } }), entry({ run: 'r2', data: { v: 2 } })].join('\n') + '\n'
+    [
+      entry({ run: 'r1', ts: 1, data: { v: 1 } }),
+      entry({ run: 'r2', ts: 10, data: { v: 2 } })
+    ].join('\n') + '\n'
   )
   const out = []
   const server = createServer({ file, write: (m) => out.push(m) })
@@ -256,4 +259,52 @@ test('mcp: initialize, list and call tools', async (t) => {
   await server.handle({ jsonrpc: '2.0', id: 6, method: 'nope' })
   t.is(out[5].error.code, -32601)
   fs.unlinkSync(file)
+})
+
+test('latest run includes other processes logging at the same time', (t) => {
+  const entries = [
+    { seq: 0, run: 'old', scope: ['a'], data: {}, ts: 100 },
+    { seq: 1, run: 'old', scope: ['a'], data: {}, ts: 200 },
+    { seq: 2, run: 'peerA', scope: ['peer', 'a'], data: {}, ts: 1000 },
+    { seq: 3, run: 'peerB', scope: ['peer', 'b'], data: {}, ts: 1001 },
+    { seq: 4, run: 'peerA', scope: ['peer', 'a'], data: {}, ts: 1005 },
+    { seq: 5, run: 'peerB', scope: ['peer', 'b'], data: {}, ts: 1006 }
+  ]
+  const res = query(entries, { run: 'latest' })
+  t.is(res.matched, 4, 'both peers, not the old run')
+  t.alike(overview(entries).latestRuns.sort(), ['peerA', 'peerB'])
+})
+
+test('reader decodes multi-byte characters split across reads', (t) => {
+  const file = tmpFile()
+  const line = Buffer.from(entry({ data: { s: 'héllo 🐻' } }) + '\n')
+  const cut = line.indexOf(Buffer.from('🐻')) + 2
+  fs.writeFileSync(file, line.subarray(0, cut))
+  const r = new LogReader(file)
+  r.update()
+  fs.appendFileSync(file, line.subarray(cut))
+  r.update()
+  t.is(r.entries[0].data.s, 'héllo 🐻')
+  fs.unlinkSync(file)
+})
+
+test('wait still sees new entries after the log is cleared', async (t) => {
+  const file = tmpFile()
+  fs.writeFileSync(file, [0, 1, 2].map((i) => entry({ data: { i } })).join('\n') + '\n')
+  setTimeout(() => fs.writeFileSync(file, ''), 40)
+  setTimeout(() => fs.appendFileSync(file, entry({ data: { event: 'fresh' } }) + '\n'), 80)
+  const res = await wait(file, { grep: 'fresh', timeout: 2000, interval: 20 })
+  t.is(res.timedOut, false)
+  fs.unlinkSync(file)
+})
+
+test('mcp: invalid messages get an error instead of crashing', async (t) => {
+  const out = []
+  const server = createServer({ file: tmpFile(), write: (m) => out.push(m) })
+  await server.handle(null)
+  await server.handle(42)
+  t.is(out.length, 2)
+  t.is(out[0].error.code, -32600)
+  await server.handle({ jsonrpc: '2.0', id: 1, method: 'ping' })
+  t.alike(out[2].result, {})
 })

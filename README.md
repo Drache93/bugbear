@@ -154,7 +154,7 @@ Output is compact by default: long buffers, strings and arrays are truncated, an
 bugbear ships an MCP server so agents can query what your code actually did instead of guessing. It runs on Node, so no Bare install is needed:
 
 ```sh
-claude mcp add bugbear -- npx -y bugbear-mcp
+claude mcp add bugbear -- npx -y -p bugbear bugbear-mcp
 # or, with Bare installed: claude mcp add bugbear -- bugbear mcp
 ```
 
@@ -163,7 +163,8 @@ Tools: `bugbear_overview`, `bugbear_query` (defaults to the latest run), `bugbea
 To teach Claude Code _when_ to reach for it, install the skill into your project:
 
 ```sh
-npx bugbear init     # writes .claude/skills/bugbear/SKILL.md
+npx -y -p bugbear bugbear-mcp init   # writes .claude/skills/bugbear/SKILL.md
+# or, with Bare installed: bugbear init
 ```
 
 ## License

@@ -25,7 +25,9 @@ error message already points to the cause.
 
 ## Loop
 
-1. **Instrument.** `require('bugbear')` once (entry point or test file), then anywhere:
+1. **Instrument.** `require('bugbear')` once (entry point or test file), then anywhere.
+   If bugbear isn't a dependency yet, install it as a dev dependency
+   (`npm i -D bugbear`) and tell the user, since that changes `package.json`:
 
    ```js
    __bugbear('swarm')({
