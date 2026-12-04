@@ -92,6 +92,10 @@ error message already points to the cause.
      `strip: true`. The set is re-placed later by matching surrounding code, so it
      survives refactors and works in other worktrees.
 
+## A failing proof rule
+
+When a [proof](https://github.com/Drache93/proof) rule fails, its seed is a run you can replay exactly: proof says what broke, bugbear shows why. Probe around the event proof's check named (`proof step`, `proof events`), then (with `require('bugbear')` once in the code or the scenario, as in the loop above) run that same seed under bugbear: `bugbear run -- proof replay <case> <scenario> <seed>`. Rerun as often as you like; it's the same run every time. Fix the code, not the check.
+
 ## Switching away mid-investigation
 
 If the user asks for something else before the bug is solved, call
