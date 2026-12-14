@@ -21,6 +21,16 @@
   <img src="docs/demo-debug.svg" alt="A recorded terminal session: git diff shows two one-line __bugbear probes added to a toy replicator; bugbear run -- node app.js prints that bob has 8 blocks while the writer has 5, and summarises the scopes logged; bugbear query --scope replicate shows connection 1 and connection 2 both delivering every block after a reconnect; bugbear probes strip removes the probes and the require, leaving a clean working tree" width="900">
 </p>
 
+## Install
+
+In Claude Code, the plugin installs the MCP server and the skill together. The server runs on Node, so no Bare install is needed:
+
+```
+/plugin install bugbear --marketplace Drache93/bugbear
+```
+
+(On older Claude Code: `/plugin marketplace add Drache93/bugbear`, then `/plugin install bugbear@bugbear`.) To add probes to your code, see [Quick start](#quick-start).
+
 ## Why bugbear
 
 Debugging async code means forming a picture of runtime state you haven't seen: _"the peer isn't connected yet"_, _"length should be 3 here"_, _"this handler only fires once"_. The usual tool for checking is `console.log`, and it falls short:
@@ -191,15 +201,7 @@ Output is compact by default: long buffers, strings and arrays are truncated, an
 
 ## For coding agents
 
-bugbear is built so an agent checks runtime state instead of reasoning about it. In Claude Code, the plugin installs the MCP server and the skill together:
-
-```
-/plugin install bugbear --marketplace Drache93/bugbear
-```
-
-(On older Claude Code: `/plugin marketplace add Drache93/bugbear`, then `/plugin install bugbear@bugbear`.)
-
-Or add just the MCP server. It runs on Node, so no Bare install is needed:
+bugbear is built so an agent checks runtime state instead of reasoning about it. The [plugin](#install) installs the MCP server and the skill together. Or add just the MCP server:
 
 ```sh
 claude mcp add bugbear -- npx -y -p bugbear bugbear-mcp
