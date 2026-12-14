@@ -321,12 +321,13 @@ function printProbes(action, res) {
     for (const f of res.already) console.log(`original already saved: ${f}`)
     for (const r of res.refused || []) console.log(`not tracked: ${r.file}: ${r.reason}`)
   } else if (action === 'save') {
-    console.log(`saved ${res.saved} probe(s) as "${res.name}"`)
+    console.log(`saved ${res.saved} probe(s)${loadsNote(res.loads)} as "${res.name}"`)
     if (res.strip) console.log(`stripped ${res.strip.stripped} probe(s)`)
   } else if (action === 'apply') {
     if (res.warning) console.log('warning: ' + res.warning)
+    const loads = res.placed.filter((p) => p.load).length
     console.log(
-      `placed ${res.placed.length}, already present ${res.present.length}, unplaced ${res.unplaced.length}`
+      `placed ${res.placed.length - loads} probe(s)${loadsNote(loads)}, already present ${res.present.length}, unplaced ${res.unplaced.length}`
     )
     for (const u of res.unplaced) {
       console.log(`  unplaced (${u.reason}): ${u.code.split('\n')[0].trim()}`)
@@ -337,6 +338,11 @@ function printProbes(action, res) {
     }
     if (!res.length) console.log('no probe sets')
   } else console.log(`dropped ${res.dropped}`)
+}
+
+// The require('bugbear') lines saved and placed with the probes, counted apart from them
+function loadsNote(n) {
+  return n ? ` and ${n} bugbear load(s)` : ''
 }
 
 function printSummary(s) {
