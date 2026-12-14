@@ -1,0 +1,283 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1044" height="498" viewBox="0 0 1044 498" role="img" aria-label="A terminal session, see what it did: git diff -U1; bugbear run -- node app.js; bugbear query --scope replicate --run latest; bugbear probes strip &amp;&amp; git status --short">
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono',monospace;font-size:14px;fill:#e6ded3;white-space:pre;font-variant-ligatures:none}
+.cap{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;fill:#f5a524;white-space:normal}
+.ctr{font-size:12px;fill:#8a8072}
+.call{fill:#ffc45c;font-weight:bold}
+@keyframes k0{0%{opacity:1}23.751%{opacity:0}}.l0{animation:k0 48.84s step-end infinite}
+@keyframes k1{0%{opacity:1}23.751%{opacity:0}}.l1{animation:k1 48.84s step-end infinite}
+@keyframes k2{0%{opacity:1}23.751%{opacity:0}}.l2{animation:k2 48.84s step-end infinite}
+@keyframes k3{0%{opacity:0}1.229%{opacity:1}1.392%{opacity:0}}.l3{animation:k3 48.84s step-end infinite}
+@keyframes k4{0%{opacity:0}1.392%{opacity:1}1.556%{opacity:0}}.l4{animation:k4 48.84s step-end infinite}
+@keyframes k5{0%{opacity:0}1.556%{opacity:1}1.720%{opacity:0}}.l5{animation:k5 48.84s step-end infinite}
+@keyframes k6{0%{opacity:0}1.720%{opacity:1}1.884%{opacity:0}}.l6{animation:k6 48.84s step-end infinite}
+@keyframes k7{0%{opacity:0}1.884%{opacity:1}2.048%{opacity:0}}.l7{animation:k7 48.84s step-end infinite}
+@keyframes k8{0%{opacity:0}2.048%{opacity:1}2.211%{opacity:0}}.l8{animation:k8 48.84s step-end infinite}
+@keyframes k9{0%{opacity:0}2.211%{opacity:1}2.375%{opacity:0}}.l9{animation:k9 48.84s step-end infinite}
+@keyframes k10{0%{opacity:0}2.375%{opacity:1}2.539%{opacity:0}}.l10{animation:k10 48.84s step-end infinite}
+@keyframes k11{0%{opacity:0}2.539%{opacity:1}2.703%{opacity:0}}.l11{animation:k11 48.84s step-end infinite}
+@keyframes k12{0%{opacity:0}2.703%{opacity:1}2.867%{opacity:0}}.l12{animation:k12 48.84s step-end infinite}
+@keyframes k13{0%{opacity:0}2.867%{opacity:1}3.030%{opacity:0}}.l13{animation:k13 48.84s step-end infinite}
+@keyframes k14{0%{opacity:0}3.030%{opacity:1}23.751%{opacity:0}}.l14{animation:k14 48.84s step-end infinite}
+@keyframes k15{0%{opacity:0}5.242%{opacity:1}23.751%{opacity:0}}.l15{animation:k15 48.84s step-end infinite}
+@keyframes k16{0%{opacity:0}5.528%{opacity:1}23.751%{opacity:0}}.l16{animation:k16 48.84s step-end infinite}
+@keyframes k17{0%{opacity:0}5.815%{opacity:1}23.751%{opacity:0}}.l17{animation:k17 48.84s step-end infinite}
+@keyframes k18{0%{opacity:0}6.102%{opacity:1}23.751%{opacity:0}}.l18{animation:k18 48.84s step-end infinite}
+@keyframes k19{0%{opacity:0}6.388%{opacity:1}23.751%{opacity:0}}.l19{animation:k19 48.84s step-end infinite}
+@keyframes k20{0%{opacity:0}6.675%{opacity:1}23.751%{opacity:0}}.l20{animation:k20 48.84s step-end infinite}
+@keyframes k21{0%{opacity:0}6.962%{opacity:1}23.751%{opacity:0}}.l21{animation:k21 48.84s step-end infinite}
+@keyframes k22{0%{opacity:0}7.248%{opacity:1}23.751%{opacity:0}}.l22{animation:k22 48.84s step-end infinite}
+@keyframes k23{0%{opacity:0}7.535%{opacity:1}23.751%{opacity:0}}.l23{animation:k23 48.84s step-end infinite}
+@keyframes k24{0%{opacity:0}7.821%{opacity:1}23.751%{opacity:0}}.l24{animation:k24 48.84s step-end infinite}
+@keyframes k25{0%{opacity:0}8.108%{opacity:1}23.751%{opacity:0}}.l25{animation:k25 48.84s step-end infinite}
+@keyframes k26{0%{opacity:0}8.395%{opacity:1}23.751%{opacity:0}}.l26{animation:k26 48.84s step-end infinite}
+@keyframes k27{0%{opacity:0}8.681%{opacity:1}23.751%{opacity:0}}.l27{animation:k27 48.84s step-end infinite}
+@keyframes k28{0%{opacity:0}8.968%{opacity:1}23.751%{opacity:0}}.l28{animation:k28 48.84s step-end infinite}
+@keyframes k29{0%{opacity:0}9.255%{opacity:1}23.751%{opacity:0}}.l29{animation:k29 48.84s step-end infinite}
+@keyframes k30{0%{opacity:0}9.541%{opacity:1}23.751%{opacity:0}}.l30{animation:k30 48.84s step-end infinite}
+@keyframes k31{0%{opacity:0}11.466%{opacity:1}23.751%{opacity:0}}.l31{animation:k31 48.84s step-end infinite}
+@keyframes k32{0%{opacity:0}23.751%{opacity:1}48.935%{opacity:0}}.l32{animation:k32 48.84s step-end infinite}
+@keyframes k33{0%{opacity:0}23.751%{opacity:1}48.935%{opacity:0}}.l33{animation:k33 48.84s step-end infinite}
+@keyframes k34{0%{opacity:0}23.751%{opacity:1}48.935%{opacity:0}}.l34{animation:k34 48.84s step-end infinite}
+@keyframes k35{0%{opacity:0}24.980%{opacity:1}25.143%{opacity:0}}.l35{animation:k35 48.84s step-end infinite}
+@keyframes k36{0%{opacity:0}25.143%{opacity:1}25.307%{opacity:0}}.l36{animation:k36 48.84s step-end infinite}
+@keyframes k37{0%{opacity:0}25.307%{opacity:1}25.471%{opacity:0}}.l37{animation:k37 48.84s step-end infinite}
+@keyframes k38{0%{opacity:0}25.471%{opacity:1}25.635%{opacity:0}}.l38{animation:k38 48.84s step-end infinite}
+@keyframes k39{0%{opacity:0}25.635%{opacity:1}25.799%{opacity:0}}.l39{animation:k39 48.84s step-end infinite}
+@keyframes k40{0%{opacity:0}25.799%{opacity:1}25.962%{opacity:0}}.l40{animation:k40 48.84s step-end infinite}
+@keyframes k41{0%{opacity:0}25.962%{opacity:1}26.126%{opacity:0}}.l41{animation:k41 48.84s step-end infinite}
+@keyframes k42{0%{opacity:0}26.126%{opacity:1}26.290%{opacity:0}}.l42{animation:k42 48.84s step-end infinite}
+@keyframes k43{0%{opacity:0}26.290%{opacity:1}26.454%{opacity:0}}.l43{animation:k43 48.84s step-end infinite}
+@keyframes k44{0%{opacity:0}26.454%{opacity:1}26.618%{opacity:0}}.l44{animation:k44 48.84s step-end infinite}
+@keyframes k45{0%{opacity:0}26.618%{opacity:1}26.781%{opacity:0}}.l45{animation:k45 48.84s step-end infinite}
+@keyframes k46{0%{opacity:0}26.781%{opacity:1}26.945%{opacity:0}}.l46{animation:k46 48.84s step-end infinite}
+@keyframes k47{0%{opacity:0}26.945%{opacity:1}27.109%{opacity:0}}.l47{animation:k47 48.84s step-end infinite}
+@keyframes k48{0%{opacity:0}27.109%{opacity:1}27.273%{opacity:0}}.l48{animation:k48 48.84s step-end infinite}
+@keyframes k49{0%{opacity:0}27.273%{opacity:1}27.437%{opacity:0}}.l49{animation:k49 48.84s step-end infinite}
+@keyframes k50{0%{opacity:0}27.437%{opacity:1}27.600%{opacity:0}}.l50{animation:k50 48.84s step-end infinite}
+@keyframes k51{0%{opacity:0}27.600%{opacity:1}27.764%{opacity:0}}.l51{animation:k51 48.84s step-end infinite}
+@keyframes k52{0%{opacity:0}27.764%{opacity:1}27.928%{opacity:0}}.l52{animation:k52 48.84s step-end infinite}
+@keyframes k53{0%{opacity:0}27.928%{opacity:1}28.092%{opacity:0}}.l53{animation:k53 48.84s step-end infinite}
+@keyframes k54{0%{opacity:0}28.092%{opacity:1}28.256%{opacity:0}}.l54{animation:k54 48.84s step-end infinite}
+@keyframes k55{0%{opacity:0}28.256%{opacity:1}28.419%{opacity:0}}.l55{animation:k55 48.84s step-end infinite}
+@keyframes k56{0%{opacity:0}28.419%{opacity:1}28.583%{opacity:0}}.l56{animation:k56 48.84s step-end infinite}
+@keyframes k57{0%{opacity:0}28.583%{opacity:1}28.747%{opacity:0}}.l57{animation:k57 48.84s step-end infinite}
+@keyframes k58{0%{opacity:0}28.747%{opacity:1}28.911%{opacity:0}}.l58{animation:k58 48.84s step-end infinite}
+@keyframes k59{0%{opacity:0}28.911%{opacity:1}29.075%{opacity:0}}.l59{animation:k59 48.84s step-end infinite}
+@keyframes k60{0%{opacity:0}29.075%{opacity:1}48.935%{opacity:0}}.l60{animation:k60 48.84s step-end infinite}
+@keyframes k61{0%{opacity:0}31.286%{opacity:1}48.935%{opacity:0}}.l61{animation:k61 48.84s step-end infinite}
+@keyframes k62{0%{opacity:0}31.572%{opacity:1}48.935%{opacity:0}}.l62{animation:k62 48.84s step-end infinite}
+@keyframes k63{0%{opacity:0}31.859%{opacity:1}48.935%{opacity:0}}.l63{animation:k63 48.84s step-end infinite}
+@keyframes k64{0%{opacity:0}32.146%{opacity:1}48.935%{opacity:0}}.l64{animation:k64 48.84s step-end infinite}
+@keyframes k65{0%{opacity:0}32.432%{opacity:1}48.935%{opacity:0}}.l65{animation:k65 48.84s step-end infinite}
+@keyframes k66{0%{opacity:0}32.719%{opacity:1}48.935%{opacity:0}}.l66{animation:k66 48.84s step-end infinite}
+@keyframes k67{0%{opacity:0}33.006%{opacity:1}48.935%{opacity:0}}.l67{animation:k67 48.84s step-end infinite}
+@keyframes k68{0%{opacity:0}33.292%{opacity:1}48.935%{opacity:0}}.l68{animation:k68 48.84s step-end infinite}
+@keyframes k69{0%{opacity:0}33.579%{opacity:1}48.935%{opacity:0}}.l69{animation:k69 48.84s step-end infinite}
+@keyframes k70{0%{opacity:0}33.866%{opacity:1}48.935%{opacity:0}}.l70{animation:k70 48.84s step-end infinite}
+@keyframes k71{0%{opacity:0}34.152%{opacity:1}48.935%{opacity:0}}.l71{animation:k71 48.84s step-end infinite}
+@keyframes k72{0%{opacity:0}34.439%{opacity:1}48.935%{opacity:0}}.l72{animation:k72 48.84s step-end infinite}
+@keyframes k73{0%{opacity:0}34.726%{opacity:1}48.935%{opacity:0}}.l73{animation:k73 48.84s step-end infinite}
+@keyframes k74{0%{opacity:0}36.650%{opacity:1}48.935%{opacity:0}}.l74{animation:k74 48.84s step-end infinite}
+@keyframes k75{0%{opacity:0}48.935%{opacity:1}75.635%{opacity:0}}.l75{animation:k75 48.84s step-end infinite}
+@keyframes k76{0%{opacity:0}48.935%{opacity:1}75.635%{opacity:0}}.l76{animation:k76 48.84s step-end infinite}
+@keyframes k77{0%{opacity:0}48.935%{opacity:1}75.635%{opacity:0}}.l77{animation:k77 48.84s step-end infinite}
+@keyframes k78{0%{opacity:0}50.164%{opacity:1}50.491%{opacity:0}}.l78{animation:k78 48.84s step-end infinite}
+@keyframes k79{0%{opacity:0}50.491%{opacity:1}50.819%{opacity:0}}.l79{animation:k79 48.84s step-end infinite}
+@keyframes k80{0%{opacity:0}50.819%{opacity:1}51.147%{opacity:0}}.l80{animation:k80 48.84s step-end infinite}
+@keyframes k81{0%{opacity:0}51.147%{opacity:1}51.474%{opacity:0}}.l81{animation:k81 48.84s step-end infinite}
+@keyframes k82{0%{opacity:0}51.474%{opacity:1}51.802%{opacity:0}}.l82{animation:k82 48.84s step-end infinite}
+@keyframes k83{0%{opacity:0}51.802%{opacity:1}52.129%{opacity:0}}.l83{animation:k83 48.84s step-end infinite}
+@keyframes k84{0%{opacity:0}52.129%{opacity:1}52.457%{opacity:0}}.l84{animation:k84 48.84s step-end infinite}
+@keyframes k85{0%{opacity:0}52.457%{opacity:1}52.785%{opacity:0}}.l85{animation:k85 48.84s step-end infinite}
+@keyframes k86{0%{opacity:0}52.785%{opacity:1}53.112%{opacity:0}}.l86{animation:k86 48.84s step-end infinite}
+@keyframes k87{0%{opacity:0}53.112%{opacity:1}53.440%{opacity:0}}.l87{animation:k87 48.84s step-end infinite}
+@keyframes k88{0%{opacity:0}53.440%{opacity:1}53.767%{opacity:0}}.l88{animation:k88 48.84s step-end infinite}
+@keyframes k89{0%{opacity:0}53.767%{opacity:1}54.095%{opacity:0}}.l89{animation:k89 48.84s step-end infinite}
+@keyframes k90{0%{opacity:0}54.095%{opacity:1}54.423%{opacity:0}}.l90{animation:k90 48.84s step-end infinite}
+@keyframes k91{0%{opacity:0}54.423%{opacity:1}54.750%{opacity:0}}.l91{animation:k91 48.84s step-end infinite}
+@keyframes k92{0%{opacity:0}54.750%{opacity:1}55.078%{opacity:0}}.l92{animation:k92 48.84s step-end infinite}
+@keyframes k93{0%{opacity:0}55.078%{opacity:1}55.405%{opacity:0}}.l93{animation:k93 48.84s step-end infinite}
+@keyframes k94{0%{opacity:0}55.405%{opacity:1}55.733%{opacity:0}}.l94{animation:k94 48.84s step-end infinite}
+@keyframes k95{0%{opacity:0}55.733%{opacity:1}56.061%{opacity:0}}.l95{animation:k95 48.84s step-end infinite}
+@keyframes k96{0%{opacity:0}56.061%{opacity:1}56.388%{opacity:0}}.l96{animation:k96 48.84s step-end infinite}
+@keyframes k97{0%{opacity:0}56.388%{opacity:1}56.716%{opacity:0}}.l97{animation:k97 48.84s step-end infinite}
+@keyframes k98{0%{opacity:0}56.716%{opacity:1}57.043%{opacity:0}}.l98{animation:k98 48.84s step-end infinite}
+@keyframes k99{0%{opacity:0}57.043%{opacity:1}75.635%{opacity:0}}.l99{animation:k99 48.84s step-end infinite}
+@keyframes k100{0%{opacity:0}59.419%{opacity:1}75.635%{opacity:0}}.l100{animation:k100 48.84s step-end infinite}
+@keyframes k101{0%{opacity:0}59.705%{opacity:1}75.635%{opacity:0}}.l101{animation:k101 48.84s step-end infinite}
+@keyframes k102{0%{opacity:0}59.992%{opacity:1}75.635%{opacity:0}}.l102{animation:k102 48.84s step-end infinite}
+@keyframes k103{0%{opacity:0}60.278%{opacity:1}75.635%{opacity:0}}.l103{animation:k103 48.84s step-end infinite}
+@keyframes k104{0%{opacity:0}60.565%{opacity:1}75.635%{opacity:0}}.l104{animation:k104 48.84s step-end infinite}
+@keyframes k105{0%{opacity:0}60.852%{opacity:1}75.635%{opacity:0}}.l105{animation:k105 48.84s step-end infinite}
+@keyframes k106{0%{opacity:0}61.138%{opacity:1}75.635%{opacity:0}}.l106{animation:k106 48.84s step-end infinite}
+@keyframes k107{0%{opacity:0}61.425%{opacity:1}75.635%{opacity:0}}.l107{animation:k107 48.84s step-end infinite}
+@keyframes k108{0%{opacity:0}63.350%{opacity:1}75.635%{opacity:0}}.l108{animation:k108 48.84s step-end infinite}
+@keyframes k109{0%{opacity:0}75.635%{opacity:1}100.000%{opacity:0}}.l109{animation:k109 48.84s step-end infinite}
+@keyframes k110{0%{opacity:0}75.635%{opacity:1}100.000%{opacity:0}}.l110{animation:k110 48.84s step-end infinite}
+@keyframes k111{0%{opacity:0}75.635%{opacity:1}100.000%{opacity:0}}.l111{animation:k111 48.84s step-end infinite}
+@keyframes k112{0%{opacity:0}76.863%{opacity:1}77.191%{opacity:0}}.l112{animation:k112 48.84s step-end infinite}
+@keyframes k113{0%{opacity:0}77.191%{opacity:1}77.518%{opacity:0}}.l113{animation:k113 48.84s step-end infinite}
+@keyframes k114{0%{opacity:0}77.518%{opacity:1}77.846%{opacity:0}}.l114{animation:k114 48.84s step-end infinite}
+@keyframes k115{0%{opacity:0}77.846%{opacity:1}78.174%{opacity:0}}.l115{animation:k115 48.84s step-end infinite}
+@keyframes k116{0%{opacity:0}78.174%{opacity:1}78.501%{opacity:0}}.l116{animation:k116 48.84s step-end infinite}
+@keyframes k117{0%{opacity:0}78.501%{opacity:1}78.829%{opacity:0}}.l117{animation:k117 48.84s step-end infinite}
+@keyframes k118{0%{opacity:0}78.829%{opacity:1}79.156%{opacity:0}}.l118{animation:k118 48.84s step-end infinite}
+@keyframes k119{0%{opacity:0}79.156%{opacity:1}79.484%{opacity:0}}.l119{animation:k119 48.84s step-end infinite}
+@keyframes k120{0%{opacity:0}79.484%{opacity:1}79.812%{opacity:0}}.l120{animation:k120 48.84s step-end infinite}
+@keyframes k121{0%{opacity:0}79.812%{opacity:1}80.139%{opacity:0}}.l121{animation:k121 48.84s step-end infinite}
+@keyframes k122{0%{opacity:0}80.139%{opacity:1}80.467%{opacity:0}}.l122{animation:k122 48.84s step-end infinite}
+@keyframes k123{0%{opacity:0}80.467%{opacity:1}80.794%{opacity:0}}.l123{animation:k123 48.84s step-end infinite}
+@keyframes k124{0%{opacity:0}80.794%{opacity:1}81.122%{opacity:0}}.l124{animation:k124 48.84s step-end infinite}
+@keyframes k125{0%{opacity:0}81.122%{opacity:1}81.450%{opacity:0}}.l125{animation:k125 48.84s step-end infinite}
+@keyframes k126{0%{opacity:0}81.450%{opacity:1}81.777%{opacity:0}}.l126{animation:k126 48.84s step-end infinite}
+@keyframes k127{0%{opacity:0}81.777%{opacity:1}82.105%{opacity:0}}.l127{animation:k127 48.84s step-end infinite}
+@keyframes k128{0%{opacity:0}82.105%{opacity:1}82.432%{opacity:0}}.l128{animation:k128 48.84s step-end infinite}
+@keyframes k129{0%{opacity:0}82.432%{opacity:1}82.760%{opacity:0}}.l129{animation:k129 48.84s step-end infinite}
+@keyframes k130{0%{opacity:0}82.760%{opacity:1}83.088%{opacity:0}}.l130{animation:k130 48.84s step-end infinite}
+@keyframes k131{0%{opacity:0}83.088%{opacity:1}83.415%{opacity:0}}.l131{animation:k131 48.84s step-end infinite}
+@keyframes k132{0%{opacity:0}83.415%{opacity:1}100.000%{opacity:0}}.l132{animation:k132 48.84s step-end infinite}
+@keyframes k133{0%{opacity:0}85.790%{opacity:1}100.000%{opacity:0}}.l133{animation:k133 48.84s step-end infinite}
+@keyframes k134{0%{opacity:0}87.715%{opacity:1}100.000%{opacity:0}}.l134{animation:k134 48.84s step-end infinite}
+</style>
+<rect width="1044" height="498" rx="10" fill="#14110d"/>
+<rect width="1044" height="30" rx="10" fill="#221c15"/><rect y="20" width="1044" height="10" fill="#221c15"/>
+<rect y="30" width="1044" height="60" fill="#0f0c09"/><rect x="16" y="40" width="3" height="40" fill="#f5a524"/><rect y="89" width="1044" height="1" fill="#2d251c"/>
+<circle cx="20" cy="15" r="6" fill="#ff5f57"/><circle cx="40" cy="15" r="6" fill="#febc2e"/><circle cx="60" cy="15" r="6" fill="#28c840"/>
+<text x="522" y="20" text-anchor="middle" fill="#8a8072" style="font-size:12px">bugbear · see what it did</text>
+<g class="l0" opacity="0"><text class="cap" x="26" y="55">Bob should end up with the writer's 5 blocks. To see why he doesn't, two probes go in:</text><text class="cap" x="26" y="76">one per connection, one per block received. Each is a single line.</text></g>
+<g class="l1" opacity="0"><text class="ctr" x="1028" y="20" text-anchor="end">1 / 4</text></g>
+<g class="l2" opacity="0"><text x="16" y="120"><tspan fill="#8a8072"># the probes</tspan></text></g>
+<g class="l3" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>g<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l4" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>gi<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l5" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>git<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l6" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>git <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l7" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>git d<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l8" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>git di<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l9" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>git dif<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l10" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>git diff<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l11" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>git diff <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l12" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>git diff -<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l13" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>git diff -U<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l14" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>git diff -U1</text></g>
+<g class="l15" opacity="0"><text x="16" y="158"><tspan fill="#e6ded3" font-weight="bold">diff --git i/app.js w/app.js</tspan></text></g>
+<g class="l16" opacity="0"><text x="16" y="177"><tspan fill="#e6ded3" font-weight="bold">index 0ba131d..36450dc 100644</tspan></text></g>
+<g class="l17" opacity="0"><text x="16" y="196"><tspan fill="#e6ded3" font-weight="bold">--- i/app.js</tspan></text></g>
+<g class="l18" opacity="0"><text x="16" y="215"><tspan fill="#e6ded3" font-weight="bold">+++ w/app.js</tspan></text></g>
+<g class="l19" opacity="0"><text x="16" y="234"><tspan fill="#dab2ff">@@ -9,2 +9,3 @@</tspan></text></g>
+<g class="l20" opacity="0"><text x="16" y="253"><tspan fill="#e6ded3"> //   bugbear query --scope replicate --run latest</tspan></text></g>
+<g class="l21" opacity="0"><text x="16" y="272"><tspan fill="#7ee2a8">+require('bugbear')</tspan></text></g>
+<g class="l22" opacity="0"><text x="16" y="291"><tspan fill="#e6ded3"> const BLOCKS = ['genesis', 'alice', 'bob', 'carol', 'dave']</tspan></text></g>
+<g class="l23" opacity="0"><text x="16" y="310"><tspan fill="#dab2ff">@@ -37,2 +38,3 @@ class Reader {</tspan></text></g>
+<g class="l24" opacity="0"><text x="16" y="329"><tspan fill="#e6ded3">     this.conn = conn</tspan></text></g>
+<g class="l25" opacity="0"><text x="16" y="348"><tspan fill="#7ee2a8">+    __bugbear(['swarm', this.name])({ event: 'connect', conn: conn.id, have: this.blocks.length })</tspan></text></g>
+<g class="l26" opacity="0"><text x="16" y="367"><tspan fill="#e6ded3">     this.writer.serve(conn, this.blocks.length, (i, block) =&gt; this.onblock(conn, i, block))</tspan></text></g>
+<g class="l27" opacity="0"><text x="16" y="386"><tspan fill="#dab2ff">@@ -47,2 +49,3 @@ class Reader {</tspan></text></g>
+<g class="l28" opacity="0"><text x="16" y="405"><tspan fill="#e6ded3">   onblock(conn, i, block) {</tspan></text></g>
+<g class="l29" opacity="0"><text x="16" y="424"><tspan fill="#7ee2a8">+    __bugbear(['replicate', this.name])({ conn: conn.id, i, block, have: this.blocks.length })</tspan></text></g>
+<g class="l30" opacity="0"><text x="16" y="443"><tspan fill="#e6ded3">     this.blocks.push(block)</tspan></text></g>
+<g class="l31" opacity="0"><rect x="10" y="464" width="1024" height="25" rx="4" fill="#f5a524" fill-opacity="0.14"/><rect x="10" y="464" width="3" height="25" fill="#f5a524"/><text class="call" x="22" y="481">→ Whole values, scoped: swarm/bob and replicate/bob.</text></g>
+<g class="l32" opacity="0"><text class="cap" x="26" y="55">bugbear run runs the program with logging on, groups every process it starts,</text><text class="cap" x="26" y="76">then summarises what was logged.</text></g>
+<g class="l33" opacity="0"><text class="ctr" x="1028" y="20" text-anchor="end">2 / 4</text></g>
+<g class="l34" opacity="0"><text x="16" y="120"><tspan fill="#8a8072"># reproduce</tspan></text></g>
+<g class="l35" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>b<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l36" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bu<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l37" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bug<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l38" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugb<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l39" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbe<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l40" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbea<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l41" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l42" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l43" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear r<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l44" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear ru<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l45" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l46" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l47" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run -<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l48" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run --<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l49" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run -- <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l50" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run -- n<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l51" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run -- no<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l52" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run -- nod<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l53" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run -- node<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l54" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run -- node <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l55" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run -- node a<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l56" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run -- node ap<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l57" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run -- node app<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l58" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run -- node app.<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l59" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run -- node app.j<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l60" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear run -- node app.js</text></g>
+<g class="l61" opacity="0"><text x="16" y="158"><tspan fill="#e6ded3">bob has 8 blocks, the writer has 5</tspan></text></g>
+<g class="l62" opacity="0"><text x="16" y="177"></text></g>
+<g class="l63" opacity="0"><text x="16" y="196"><tspan fill="#f5a524" font-weight="bold">bugbear:</tspan><tspan fill="#e6ded3"> 10 entries from 1 run(s), exit 0, 223ms (bugbear.jsonl)</tspan></text></g>
+<g class="l64" opacity="0"><text x="16" y="215"><tspan fill="#f5a524">  replicate</tspan><tspan fill="#e6ded3">  8</tspan></text></g>
+<g class="l65" opacity="0"><text x="16" y="234"><tspan fill="#f5a524">  replicate/bob</tspan><tspan fill="#e6ded3">  8</tspan></text></g>
+<g class="l66" opacity="0"><text x="16" y="253"><tspan fill="#f5a524">  swarm</tspan><tspan fill="#e6ded3">  2</tspan></text></g>
+<g class="l67" opacity="0"><text x="16" y="272"><tspan fill="#f5a524">  swarm/bob</tspan><tspan fill="#e6ded3">  2</tspan></text></g>
+<g class="l68" opacity="0"><text x="16" y="291"><tspan fill="#f5a524" font-weight="bold">last:</tspan></text></g>
+<g class="l69" opacity="0"><text x="16" y="310"><tspan fill="#e6ded3">  </tspan><tspan fill="#8a8072">#5 </tspan><tspan fill="#8a8072">2026-12-14T11:01:21.362Z </tspan><tspan fill="#f5a524" font-weight="bold">replicate/bob</tspan><tspan fill="#dab2ff"> </tspan><tspan fill="#e6ded3">{</tspan><tspan fill="#8a8072">"conn":</tspan><tspan fill="#e6ded3">2,</tspan><tspan fill="#8a8072">"i":</tspan><tspan fill="#e6ded3">2,</tspan><tspan fill="#8a8072">"block":</tspan><tspan fill="#e6ded3">"bob",</tspan><tspan fill="#8a8072">"have":</tspan><tspan fill="#e6ded3">3}</tspan><tspan fill="#8a8072">  (Reader.onblock (app.js:50:40))</tspan></text></g>
+<g class="l70" opacity="0"><text x="16" y="329"><tspan fill="#e6ded3">  </tspan><tspan fill="#8a8072">#6 </tspan><tspan fill="#8a8072">2026-12-14T11:01:21.367Z </tspan><tspan fill="#f5a524" font-weight="bold">replicate/bob</tspan><tspan fill="#dab2ff"> </tspan><tspan fill="#e6ded3">{</tspan><tspan fill="#8a8072">"conn":</tspan><tspan fill="#e6ded3">1,</tspan><tspan fill="#8a8072">"i":</tspan><tspan fill="#e6ded3">3,</tspan><tspan fill="#8a8072">"block":</tspan><tspan fill="#e6ded3">"carol",</tspan><tspan fill="#8a8072">"have":</tspan><tspan fill="#e6ded3">4}</tspan><tspan fill="#8a8072">  (Reader.onblock (app.js:50:40))</tspan></text></g>
+<g class="l71" opacity="0"><text x="16" y="348"><tspan fill="#e6ded3">  </tspan><tspan fill="#8a8072">#7 </tspan><tspan fill="#8a8072">2026-12-14T11:01:21.374Z </tspan><tspan fill="#f5a524" font-weight="bold">replicate/bob</tspan><tspan fill="#dab2ff"> </tspan><tspan fill="#e6ded3">{</tspan><tspan fill="#8a8072">"conn":</tspan><tspan fill="#e6ded3">2,</tspan><tspan fill="#8a8072">"i":</tspan><tspan fill="#e6ded3">3,</tspan><tspan fill="#8a8072">"block":</tspan><tspan fill="#e6ded3">"carol",</tspan><tspan fill="#8a8072">"have":</tspan><tspan fill="#e6ded3">5}</tspan><tspan fill="#8a8072">  (Reader.onblock (app.js:50:40))</tspan></text></g>
+<g class="l72" opacity="0"><text x="16" y="367"><tspan fill="#e6ded3">  </tspan><tspan fill="#8a8072">#8 </tspan><tspan fill="#8a8072">2026-12-14T11:01:21.377Z </tspan><tspan fill="#f5a524" font-weight="bold">replicate/bob</tspan><tspan fill="#dab2ff"> </tspan><tspan fill="#e6ded3">{</tspan><tspan fill="#8a8072">"conn":</tspan><tspan fill="#e6ded3">1,</tspan><tspan fill="#8a8072">"i":</tspan><tspan fill="#e6ded3">4,</tspan><tspan fill="#8a8072">"block":</tspan><tspan fill="#e6ded3">"dave",</tspan><tspan fill="#8a8072">"have":</tspan><tspan fill="#e6ded3">6}</tspan><tspan fill="#8a8072">  (Reader.onblock (app.js:50:40))</tspan></text></g>
+<g class="l73" opacity="0"><text x="16" y="386"><tspan fill="#e6ded3">  </tspan><tspan fill="#8a8072">#9 </tspan><tspan fill="#8a8072">2026-12-14T11:01:21.385Z </tspan><tspan fill="#f5a524" font-weight="bold">replicate/bob</tspan><tspan fill="#dab2ff"> </tspan><tspan fill="#e6ded3">{</tspan><tspan fill="#8a8072">"conn":</tspan><tspan fill="#e6ded3">2,</tspan><tspan fill="#8a8072">"i":</tspan><tspan fill="#e6ded3">4,</tspan><tspan fill="#8a8072">"block":</tspan><tspan fill="#e6ded3">"dave",</tspan><tspan fill="#8a8072">"have":</tspan><tspan fill="#e6ded3">7}</tspan><tspan fill="#8a8072">  (Reader.onblock (app.js:50:40))</tspan></text></g>
+<g class="l74" opacity="0"><rect x="10" y="407" width="1024" height="25" rx="4" fill="#f5a524" fill-opacity="0.14"/><rect x="10" y="407" width="3" height="25" fill="#f5a524"/><text class="call" x="22" y="424">→ 8 blocks from a 5-block writer, and 2 connects. Read what replicate/bob saw.</text></g>
+<g class="l75" opacity="0"><text class="cap" x="26" y="55">bugbear query filters the log by scope, regex, time or run. Each entry has its sequence</text><text class="cap" x="26" y="76">number, time, scope, the value as logged, and the line that logged it.</text></g>
+<g class="l76" opacity="0"><text class="ctr" x="1028" y="20" text-anchor="end">3 / 4</text></g>
+<g class="l77" opacity="0"><text x="16" y="120"><tspan fill="#8a8072"># what bob received, in order</tspan></text></g>
+<g class="l78" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bu<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l79" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugb<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l80" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbea<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l81" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l82" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear qu<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l83" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear quer<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l84" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l85" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l86" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --sc<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l87" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --scop<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l88" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --scope <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l89" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --scope re<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l90" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --scope repl<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l91" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --scope replic<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l92" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --scope replicat<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l93" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --scope replicate <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l94" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --scope replicate --<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l95" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --scope replicate --ru<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l96" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --scope replicate --run <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l97" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --scope replicate --run la<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l98" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --scope replicate --run late<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l99" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear query --scope replicate --run latest</text></g>
+<g class="l100" opacity="0"><text x="16" y="158"><tspan fill="#8a8072">#1 </tspan><tspan fill="#8a8072">2026-12-14T11:01:21.333Z </tspan><tspan fill="#f5a524" font-weight="bold">replicate/bob</tspan><tspan fill="#dab2ff"> </tspan><tspan fill="#e6ded3">{</tspan><tspan fill="#8a8072">"conn":</tspan><tspan fill="#e6ded3">1,</tspan><tspan fill="#8a8072">"i":</tspan><tspan fill="#e6ded3">0,</tspan><tspan fill="#8a8072">"block":</tspan><tspan fill="#e6ded3">"genesis",</tspan><tspan fill="#8a8072">"have":</tspan><tspan fill="#e6ded3">0}</tspan><tspan fill="#8a8072">  (Reader.onblock (app.js:50:40))</tspan></text></g>
+<g class="l101" opacity="0"><text x="16" y="177"><tspan fill="#8a8072">#2 </tspan><tspan fill="#8a8072">2026-12-14T11:01:21.345Z </tspan><tspan fill="#f5a524" font-weight="bold">replicate/bob</tspan><tspan fill="#dab2ff"> </tspan><tspan fill="#e6ded3">{</tspan><tspan fill="#8a8072">"conn":</tspan><tspan fill="#e6ded3">1,</tspan><tspan fill="#8a8072">"i":</tspan><tspan fill="#e6ded3">1,</tspan><tspan fill="#8a8072">"block":</tspan><tspan fill="#e6ded3">"alice",</tspan><tspan fill="#8a8072">"have":</tspan><tspan fill="#e6ded3">1}</tspan><tspan fill="#8a8072">  (Reader.onblock (app.js:50:40))</tspan></text></g>
+<g class="l102" opacity="0"><text x="16" y="196"><tspan fill="#8a8072">#4 </tspan><tspan fill="#8a8072">2026-12-14T11:01:21.356Z </tspan><tspan fill="#f5a524" font-weight="bold">replicate/bob</tspan><tspan fill="#dab2ff"> </tspan><tspan fill="#e6ded3">{</tspan><tspan fill="#8a8072">"conn":</tspan><tspan fill="#e6ded3">1,</tspan><tspan fill="#8a8072">"i":</tspan><tspan fill="#e6ded3">2,</tspan><tspan fill="#8a8072">"block":</tspan><tspan fill="#e6ded3">"bob",</tspan><tspan fill="#8a8072">"have":</tspan><tspan fill="#e6ded3">2}</tspan><tspan fill="#8a8072">  (Reader.onblock (app.js:50:40))</tspan></text></g>
+<g class="l103" opacity="0"><text x="16" y="215"><tspan fill="#8a8072">#5 </tspan><tspan fill="#8a8072">2026-12-14T11:01:21.362Z </tspan><tspan fill="#f5a524" font-weight="bold">replicate/bob</tspan><tspan fill="#dab2ff"> </tspan><tspan fill="#e6ded3">{</tspan><tspan fill="#8a8072">"conn":</tspan><tspan fill="#e6ded3">2,</tspan><tspan fill="#8a8072">"i":</tspan><tspan fill="#e6ded3">2,</tspan><tspan fill="#8a8072">"block":</tspan><tspan fill="#e6ded3">"bob",</tspan><tspan fill="#8a8072">"have":</tspan><tspan fill="#e6ded3">3}</tspan><tspan fill="#8a8072">  (Reader.onblock (app.js:50:40))</tspan></text></g>
+<g class="l104" opacity="0"><text x="16" y="234"><tspan fill="#8a8072">#6 </tspan><tspan fill="#8a8072">2026-12-14T11:01:21.367Z </tspan><tspan fill="#f5a524" font-weight="bold">replicate/bob</tspan><tspan fill="#dab2ff"> </tspan><tspan fill="#e6ded3">{</tspan><tspan fill="#8a8072">"conn":</tspan><tspan fill="#e6ded3">1,</tspan><tspan fill="#8a8072">"i":</tspan><tspan fill="#e6ded3">3,</tspan><tspan fill="#8a8072">"block":</tspan><tspan fill="#e6ded3">"carol",</tspan><tspan fill="#8a8072">"have":</tspan><tspan fill="#e6ded3">4}</tspan><tspan fill="#8a8072">  (Reader.onblock (app.js:50:40))</tspan></text></g>
+<g class="l105" opacity="0"><text x="16" y="253"><tspan fill="#8a8072">#7 </tspan><tspan fill="#8a8072">2026-12-14T11:01:21.374Z </tspan><tspan fill="#f5a524" font-weight="bold">replicate/bob</tspan><tspan fill="#dab2ff"> </tspan><tspan fill="#e6ded3">{</tspan><tspan fill="#8a8072">"conn":</tspan><tspan fill="#e6ded3">2,</tspan><tspan fill="#8a8072">"i":</tspan><tspan fill="#e6ded3">3,</tspan><tspan fill="#8a8072">"block":</tspan><tspan fill="#e6ded3">"carol",</tspan><tspan fill="#8a8072">"have":</tspan><tspan fill="#e6ded3">5}</tspan><tspan fill="#8a8072">  (Reader.onblock (app.js:50:40))</tspan></text></g>
+<g class="l106" opacity="0"><text x="16" y="272"><tspan fill="#8a8072">#8 </tspan><tspan fill="#8a8072">2026-12-14T11:01:21.377Z </tspan><tspan fill="#f5a524" font-weight="bold">replicate/bob</tspan><tspan fill="#dab2ff"> </tspan><tspan fill="#e6ded3">{</tspan><tspan fill="#8a8072">"conn":</tspan><tspan fill="#e6ded3">1,</tspan><tspan fill="#8a8072">"i":</tspan><tspan fill="#e6ded3">4,</tspan><tspan fill="#8a8072">"block":</tspan><tspan fill="#e6ded3">"dave",</tspan><tspan fill="#8a8072">"have":</tspan><tspan fill="#e6ded3">6}</tspan><tspan fill="#8a8072">  (Reader.onblock (app.js:50:40))</tspan></text></g>
+<g class="l107" opacity="0"><text x="16" y="291"><tspan fill="#8a8072">#9 </tspan><tspan fill="#8a8072">2026-12-14T11:01:21.385Z </tspan><tspan fill="#f5a524" font-weight="bold">replicate/bob</tspan><tspan fill="#dab2ff"> </tspan><tspan fill="#e6ded3">{</tspan><tspan fill="#8a8072">"conn":</tspan><tspan fill="#e6ded3">2,</tspan><tspan fill="#8a8072">"i":</tspan><tspan fill="#e6ded3">4,</tspan><tspan fill="#8a8072">"block":</tspan><tspan fill="#e6ded3">"dave",</tspan><tspan fill="#8a8072">"have":</tspan><tspan fill="#e6ded3">7}</tspan><tspan fill="#8a8072">  (Reader.onblock (app.js:50:40))</tspan></text></g>
+<g class="l108" opacity="0"><rect x="10" y="312" width="1024" height="25" rx="4" fill="#f5a524" fill-opacity="0.14"/><rect x="10" y="312" width="3" height="25" fill="#f5a524"/><text class="call" x="22" y="329">→ From block 2 on, connection 1 and 2 both deliver every block: the old one never closed.</text></g>
+<g class="l109" opacity="0"><text class="cap" x="26" y="55">Done: strip removes every probe there is evidence was added, and the require added for</text><text class="cap" x="26" y="76">them. Committed bugbear calls are never touched.</text></g>
+<g class="l110" opacity="0"><text class="ctr" x="1028" y="20" text-anchor="end">4 / 4</text></g>
+<g class="l111" opacity="0"><text x="16" y="120"><tspan fill="#8a8072"># clean up</tspan></text></g>
+<g class="l112" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bu<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l113" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugb<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l114" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbea<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l115" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l116" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear pr<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l117" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear prob<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l118" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l119" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes s<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l120" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes str<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l121" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes strip<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l122" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes strip &amp;<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l123" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes strip &amp;&amp; <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l124" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes strip &amp;&amp; gi<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l125" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes strip &amp;&amp; git <tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l126" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes strip &amp;&amp; git st<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l127" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes strip &amp;&amp; git stat<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l128" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes strip &amp;&amp; git status<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l129" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes strip &amp;&amp; git status -<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l130" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes strip &amp;&amp; git status --s<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l131" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes strip &amp;&amp; git status --sho<tspan fill="#f5a524">▌</tspan></text></g>
+<g class="l132" opacity="0"><text x="16" y="139"><tspan fill="#f5a524" font-weight="bold">$ </tspan>bugbear probes strip &amp;&amp; git status --short</text></g>
+<g class="l133" opacity="0"><text x="16" y="158"><tspan fill="#e6ded3">stripped 2 probe(s) and 1 bugbear load(s) from 1 file(s)</tspan></text></g>
+<g class="l134" opacity="0"><rect x="10" y="179" width="1024" height="25" rx="4" fill="#f5a524" fill-opacity="0.14"/><rect x="10" y="179" width="3" height="25" fill="#f5a524"/><text class="call" x="22" y="196">→ The working tree is clean again: only the fix will be in the diff.</text></g>
+</svg>

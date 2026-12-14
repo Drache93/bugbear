@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="72" viewBox="0 0 320 72" role="img" aria-label="bugbear">
+  <title>bugbear</title>
+  <g fill="none" stroke="#d98e0b" stroke-width="2.6" stroke-linecap="round">
+    <path d="M27.5 16 Q26 8 20 5"/>
+    <path d="M36.5 16 Q38 8 44 5"/>
+  </g>
+  <g fill="#d98e0b">
+    <circle cx="19.5" cy="4.8" r="3"/>
+    <circle cx="44.5" cy="4.8" r="3"/>
+  </g>
+  <circle cx="32" cy="42" r="28" fill="none" stroke="#d98e0b" stroke-width="2.5"/>
+  <circle cx="13" cy="21" r="10" fill="#d98e0b"/>
+  <circle cx="51" cy="21" r="10" fill="#d98e0b"/>
+  <circle cx="13" cy="21" r="5" fill="#7a4a06"/>
+  <circle cx="51" cy="21" r="5" fill="#7a4a06"/>
+  <circle cx="32" cy="42" r="23.5" fill="#f5a524"/>
+  <g fill="#3b2405">
+    <circle cx="23" cy="37" r="3.2"/>
+    <circle cx="41" cy="37" r="3.2"/>
+  </g>
+  <ellipse cx="32" cy="49" rx="10.5" ry="7.5" fill="#ffd88a"/>
+  <path d="M28.2 45.2 H35.8 L32 49.6 Z" fill="#3b2405" stroke="#3b2405" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M32 49.6 V52.2 M28.6 53 Q32 55.4 35.4 53" fill="none" stroke="#3b2405" stroke-width="1.6" stroke-linecap="round"/>
+  <g transform="translate(80 2)" fill="none" stroke="#d98e0b" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8 V48 M4 36 A12 12 0 1 0 28 36 A12 12 0 1 0 4 36"/>
+    <path transform="translate(39 0)" d="M0 24 V36 A12 12 0 0 0 24 36 M24 24 V48"/>
+    <path transform="translate(74 0)" d="M0 36 A12 12 0 1 0 24 36 A12 12 0 1 0 0 36 M24 24 V52 A10 10 0 0 1 14 62 H6"/>
+    <path transform="translate(109 0)" d="M0 8 V48 M0 36 A12 12 0 1 0 24 36 A12 12 0 1 0 0 36"/>
+    <path transform="translate(144 0)" d="M0 36 H24 A12 12 0 1 0 20.5 44.5"/>
+    <path transform="translate(179 0)" d="M0 36 A12 12 0 1 0 24 36 A12 12 0 1 0 0 36 M24 24 V48"/>
+    <path transform="translate(214 0)" d="M0 48 V36 A12 12 0 0 1 12 24 H15"/>
+  </g>
+</svg>
