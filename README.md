@@ -152,24 +152,26 @@ bugbear --clear               # empty the file when you close the navigator
 
 Three columns, **parent | current | preview**, drilling from scopes to tags to entries to any field inside them. The file is watched and new entries appear live. It reads any JSONL file; bugbear's own format is plain JSONL with special types encoded.
 
-![the navigator: three columns while browsing sample/peers](docs/tui.png)
+![the navigator in replicate › bob: entries listed by time and summary, the selected one (conn 2 delivering block bob again) shown as a card with its call site and data](docs/tui.png)
 
-| Key                 | Action                                                                       |
-| :------------------ | :--------------------------------------------------------------------------- |
-| `j` `k` / `↓` `↑`   | down, up                                                                     |
-| `l` / `→` / `enter` | drill in                                                                     |
-| `h` / `←` / `esc`   | go up                                                                        |
-| `g` / `G`           | top, bottom                                                                  |
-| `s` · `v` · `c`     | select the current item · visual (range) select · clear selections           |
-| `/`                 | **filter**: type a regex, `enter` to keep it, `esc` to clear                 |
-| `m`                 | **map**: type a dot-path to preview one sub-field across every item          |
-| `p`                 | **pager**: a scrollable expanded view of the selection (or the current item) |
-| `x`                 | cycle how buffers and timestamps are shown: hex → z32 → raw                  |
-| `q` / `ctrl+c`      | quit                                                                         |
+| Key                 | Action                                                                         |
+| :------------------ | :----------------------------------------------------------------------------- |
+| `j` `k` / `↓` `↑`   | down, up                                                                       |
+| `l` / `→` / `enter` | drill in                                                                       |
+| `h` / `←` / `esc`   | go up                                                                          |
+| `g` / `G`           | top, bottom                                                                    |
+| `ctrl+d` / `ctrl+u` | half a page down, up                                                           |
+| `s` · `v` · `c`     | select the current item · visual (range) select · clear selections             |
+| `/`                 | **filter**: type a regex, `enter` to keep it, `esc` to clear                   |
+| `m`                 | **map**: type a dot-path to preview just that field of each item you move to   |
+| `p`                 | **pager**: a scrollable expanded view of the selection (or the current item)   |
+| `x`                 | cycle how buffers and timestamps are shown: hex → z32 → utf8, ms → utc → local |
+| `?`                 | show every key                                                                 |
+| `q` / `ctrl+c`      | quit                                                                           |
 
-Filter and map compose: `/\d` narrows to the numbered peers, then `m` and `latency` shows just that field for each of them in the preview column.
+Filter and map compose: in `replicate › bob`, `/i=3` narrows to the entries for block 3, then `m` and `data.conn` shows just which connection delivered each one. Two rows, two connections: the same block arrived twice.
 
-![filter and map together: /\d narrows to peers, →latency maps the preview to the latency field](docs/tui-filter-map.png)
+![filter and map together: /i=3 narrows replicate › bob to block 3, → data.conn maps the preview to the connection, and the two rows came from conn 1 and conn 2](docs/tui-filter-map.png)
 
 ## Query from the shell
 
