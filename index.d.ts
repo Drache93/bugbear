@@ -12,6 +12,8 @@ export interface Bugbear {
   log(scope: string | string[], data: unknown, ...tags: Array<string | Buffer>): void
   /** Id of this process's run, stamped on every entry */
   readonly run: string
+  /** Group id shared by every process one `bugbear run` started, or null outside it */
+  readonly group: string | null
 }
 
 declare const bugbear: Bugbear

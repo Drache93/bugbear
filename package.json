@@ -63,6 +63,7 @@
   "author": "Dominic Cassidy",
   "license": "Apache-2.0",
   "dependencies": {
+    "bare-ansi-escapes": "^2.2.4",
     "bare-fs": "^4.7.1",
     "bare-os": "^3.9.4",
     "bare-path": "^3.0.0",
